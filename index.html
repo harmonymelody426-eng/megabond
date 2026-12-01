@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MEGABOND ADVENTURE</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 /* Kabut senter: jarak pandang dihitung per-piksel dari PEMAKAI (bukan kamera). ~2 m di sekeliling, ~5 m ke depan. uFM=0 => kabut bawaan three.js */
 window.FOGP={value:new THREE.Vector3()};window.FOGD={value:new THREE.Vector3(0,0,-1)};window.FOGM={value:0};window.FOGOK=false;
@@ -392,14 +393,34 @@ const AV=[
 {n:'Peneliti',s:'#f5d0b0',c:'#4a86d6',p:'#2b3a5c',hair:'#c8892f',ec:'#2a6aa8',hc:'#2f5fa8',bp:'#555d6e',h:'cap',g:1},
 {n:'Petualang',s:'#8d5a3c',c:'#d6493f',p:'#4a2b2b',hair:'#14100e',ec:'#3a2314',hc:'#e04040',bp:'#6b3b20',h:'band'},
 {n:'Robot',s:'#b9c4d0',c:'#7a8aa0',p:'#4f5a6a',ec:'#55eeff',bp:'#4a5563',h:'ant',robot:1},
-{n:'Kucing',s:'#f2a65a',c:'#9a65e0',p:'#51378c',ec:'#4aa86a',bp:'#7a5530',h:'cat'}];
+{n:'Kucing',s:'#f2a65a',c:'#9a65e0',p:'#51378c',ec:'#4aa86a',bp:'#7a5530',h:'cat'},
+{n:'Anak Laki-laki',s:'#d9a066',c:'#f4ac26',p:'#265cc4',hair:'#4a2c17',ec:'#3a5a6a',bp:'#2a7a85',glb:'models/kid_boy.glb'},
+{n:'Anak Perempuan',s:'#d9a066',c:'#f06eaa',p:'#563c8c',hair:'#4a2c17',ec:'#3a5a6a',bp:'#6a2a9a',glb:'models/kid_girl.glb'}];
 let av=0,wt=0;const CD=3.3;
 /* ---------- 3D ---------- */
 let SG,CG,BG,R3,SC,CM,me,dl,pvR,pvS,pvC,pvG,WF;const chests=[],kel=[];
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o||{}));
 const BM=c=>new THREE.MeshBasicMaterial({color:c});
 const mesh=(g,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;return o};
-function buildAv(id){
+/* ---------- Avatar model GLB (Anak Laki-laki / Perempuan): dimuat sekali lalu di-clone ---------- */
+const GLBC={};
+function loadKid(url){
+ if(GLBC[url])return GLBC[url];
+ return GLBC[url]=new Promise((ok,no)=>{
+  if(!THREE.GLTFLoader){no(new Error('GLTFLoader tidak ada'));return}
+  new THREE.GLTFLoader().load(url,g=>{
+   g.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;
+    const m=o.material;if(m&&m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}
+    const c=o.geometry.attributes.color;if(c&&!c.userData_fixed){const a=c.array;for(let i=0;i<a.length;i++)a[i]=Math.pow(a[i],1/2.2);c.userData_fixed=true;c.needsUpdate=true}});
+   ok(g.scene)},undefined,no)})}
+function buildKid(id){
+ const A=AV[id],G=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),dm=()=>new THREE.Group(),sv=dm();sv.visible=false;
+ G.add(body);G.userData={body,legs:[dm(),dm()],arms:[dm(),dm()],head,sv,kid:1};
+ loadKid(A.glb).then(sc=>{const m=sc.clone(true);m.scale.setScalar(1.55);body.add(m)})
+ .catch(e=>{console.warn('GLB gagal, pakai avatar bawaan',A.glb,e);const F=buildAv(id,1);Object.assign(G.userData,F.userData,{kid:0});for(const k of F.children.slice())G.add(k)});
+ return G}
+function buildAv(id,noGlb){
+ if(AV[id].glb&&!noGlb)return buildKid(id);
  SG=SG||new THREE.SphereGeometry(1,24,18);CG=CG||new THREE.CylinderGeometry(1,1,1,18);BG=BG||new THREE.BoxGeometry(1,1,1);
  const A=AV[id],G=new THREE.Group(),skin=M(A.s,{roughness:.55,emissive:A.s,emissiveIntensity:.1}),shirt=M(A.c),pants=M(A.p),white=M('#ffffff',{roughness:.2}),dark=M('#161212',{roughness:.3}),hm=A.hair?M(A.hair,{roughness:.7}):null,hat=A.hc?M(A.hc,{roughness:.7}):null,body=new THREE.Group();G.add(body);
  body.add(mesh(SG,shirt,0,.78,0,.3,.34,.24),mesh(CG,M('#3a2a1a'),0,.55,0,.29,.05,.23),mesh(SG,M(A.bp),0,.8,-.27,.22,.26,.1),mesh(CG,skin,0,.98,0,.09,.1,.09));
@@ -428,7 +449,7 @@ function buildAv(id){
  body.add(mesh(BG,M('#e8b52a',{metalness:.6,roughness:.35}),0,.55,.235,.075,.065,.02));for(let k=0;k<3;k++){const by=.88-k*.14,bz=.24*Math.sqrt(Math.max(0,1-((by-.78)/.34)**2))+.004;body.add(mesh(SG,white,0,by,bz,.022,.022,.012))}
  for(const a of arms)a.add(mesh(CG,white,0,-.3,0,.1,.035,.1));for(const l of legs)l.add(mesh(BG,white,0,-.505,.06,.13,.03,.21));
  G.userData={body,legs,arms,head,sv};return G}
-function animAv(G,w,mv,t){const u=G.userData;u.legs[0].rotation.x=Math.sin(w)*.7*mv;u.legs[1].rotation.x=-Math.sin(w)*.7*mv;u.arms[0].rotation.x=-Math.sin(w)*.6*mv;u.arms[1].rotation.x=Math.sin(w)*.6*mv;u.body.position.y=Math.abs(Math.sin(w))*.05*mv+Math.sin(t*2)*.01;u.head.rotation.y=Math.sin(t*.8)*.08*(1-mv)}
+function animAv(G,w,mv,t){const u=G.userData;u.legs[0].rotation.x=Math.sin(w)*.7*mv;u.legs[1].rotation.x=-Math.sin(w)*.7*mv;u.arms[0].rotation.x=-Math.sin(w)*.6*mv;u.arms[1].rotation.x=Math.sin(w)*.6*mv;u.body.position.y=Math.abs(Math.sin(w))*.05*mv+Math.sin(t*2)*.01;u.head.rotation.y=Math.sin(t*.8)*.08*(1-mv);if(u.kid)u.body.rotation.z=Math.sin(w)*.06*mv}
 /* ===== Peti harta detail: dibuat sekali, digabung per material (hemat draw call), lalu di-clone ===== */
 function mergeG(L){const gs=L.map(([g,m])=>{const x=g.index?g.toNonIndexed():g.clone();x.applyMatrix4(m);return x});let n=0;for(const g of gs)n+=g.attributes.position.count;
  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),C=new Float32Array(n*3);let o=0;
