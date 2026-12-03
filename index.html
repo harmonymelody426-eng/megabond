@@ -105,6 +105,16 @@ select{font:inherit;border-radius:10px;border:1px solid #5b4524;background:var(-
 #qm input.isi{font-size:clamp(18px,2.6vw,26px);text-align:center}
 @media (max-height:480px){#qm .qi{max-height:24vh}}
 .mapc{padding:20px;font-size:22px;font-weight:800;color:#2a1a05;text-align:center;border-radius:16px}.mapc small{font-size:14px;font-weight:500;opacity:.85}#fx{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;background:#000b;padding:6px 14px;border-radius:999px;font-size:13px;pointer-events:none;max-width:60vw;text-align:center}
+#gpn{position:absolute;right:8px;bottom:8px;z-index:4;width:min(350px,calc(100% - 16px));background:#1b1308ee;border:2px solid var(--a);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:72%}
+#gph{display:flex;align-items:center;gap:8px}#gph b{flex:1}#gst{font-size:11px;padding:2px 8px;border-radius:10px;background:#555}#gst.ok{background:#1f9d55}#gph button{padding:2px 10px}
+#gpb{display:flex;flex-direction:column;gap:6px;min-height:0}#gpb[hidden]{display:none}
+#gpb .gr{display:flex;gap:6px;flex-wrap:wrap}#gpb .gr button{flex:1;padding:8px;font-size:13px}#gpn button.on{background:var(--a);color:#2a1a05}
+#gcl{max-height:110px;overflow:auto;background:#0006;border-radius:8px;padding:6px;font-size:12px;line-height:1.35}#gcl div{margin:2px 0}#gcl .me{color:#9ee6a8;text-align:right}#gcl .gi{opacity:.7}
+#gcf{display:flex;gap:6px}#gcf input{flex:1;min-width:0}
+#gpn .gq{display:flex;gap:6px;flex-wrap:wrap}#gpn .gq button{padding:4px 8px;font-size:12px}
+#gfb{position:absolute;right:8px;top:104px;z-index:5;padding:10px 12px;font-size:14px;border-radius:12px;box-shadow:0 2px 8px #0008}#gfb.on{background:var(--a);color:#2a1a05}#gfb[hidden]{display:none}
+#gpd{display:none;gap:6px;flex-wrap:wrap;justify-content:center}#gpd button{width:46px;height:46px;padding:0;font-size:18px}
+@media (pointer:coarse){#gpd{display:flex}}
 </style></head>
 <body>
 <div id="home" class="c">
@@ -151,7 +161,12 @@ select{font:inherit;border-radius:10px;border:1px solid #5b4524;background:var(-
 <div id="teach" hidden>
  <nav><button data-t="mon" class="on">Pantau</button><button data-t="qs">Soal</button><button data-t="mt">Materi</button><button data-t="cert">Sertifikat</button><button data-t="dat">Data</button><button id="bt">Keluar</button></nav>
  <section id="mon">
-  <div id="mapw"><canvas id="tc"></canvas><div id="lbp"><h3>🏆 Leaderboard</h3><div id="st"></div><div id="net" style="background:#172b18;padding:6px 8px;border-radius:6px;font-size:11px;line-height:1.4">Realtime: menyiapkan koneksi…</div><ol id="lb"></ol><button id="xl">⬇ Unduh Rekap (Excel)</button></div><div id="thint">🎮 WASD gerak · ←→ noleh · ↑↓ lihat atas/bawah · Q/E turun/naik · Shift cepat</div><div id="zb"><button id="zi">＋</button><button id="zo">－</button></div></div>
+  <div id="mapw"><canvas id="tc"></canvas><div id="lbp"><h3>🏆 Leaderboard</h3><div id="st"></div><div id="net" style="background:#172b18;padding:6px 8px;border-radius:6px;font-size:11px;line-height:1.4">Realtime: menyiapkan koneksi…</div><ol id="lb"></ol><button id="xl">⬇ Unduh Rekap (Excel)</button></div><div id="thint">🎮 WASD gerak · ←→ noleh · ↑↓ lihat atas/bawah · Q/E turun/naik · Shift cepat</div><div id="zb"><button id="zi">＋</button><button id="zo">－</button></div><button id="gfb" title="Terbang (F / T)">🕊 Terbang</button><div id="gpn"><div id="gph"><b>🎓 Guru</b><span id="gst">offline</span><button id="gtg" title="Tampil/sembunyikan panel">▾</button></div>
+<div id="gpb"><div class="gr"><button id="gct">🎓 Kendalikan Guru: ON</button><button id="gfl">🕊 Terbang: OFF</button></div>
+<div id="gcl"><div class="gi">Pesan guru tampil sebagai balon di atas kepala guru &amp; di chat siswa yang dekat. Awali dengan ! untuk pengumuman ke semua siswa. Pesan siswa yang dekat guru muncul di sini.</div></div>
+<form id="gcf"><input id="gci" maxlength="160" placeholder="Ketik pesan guru…" autocomplete="off"><button type="submit">Kirim</button></form>
+<div class="gq"><button data-t="Halo! Ada yang bingung dengan aturan mainnya?">👋 Halo</button><button data-t="Cari titik emas berkilau, lalu gali dengan tombol E / sekop!">⛏ Gali</button><button data-t="Salah 2x? Panjat pohon kelapa bercincin emas dan baca materinya!">🌴 Kelapa</button><button data-t="Bagus sekali, lanjutkan!">👍 Bagus</button></div>
+<div id="gpd"><button data-d="lf">◀</button><button data-d="fw">▲</button><button data-d="bk">▼</button><button data-d="rt">▶</button><button data-d="up">⇧</button><button data-d="dn">⇩</button></div></div></div></div>
  </section>
  <section id="qs" hidden>
   <details id="aiq"><summary>✨ Buat soal dengan AI</summary><div class="ai"><input id="aiqt" placeholder="Topik soal (mis. Peninggalan sejarah Hindu-Buddha)"><div class="r"><input id="aiqj" placeholder="Jenjang (mis. MI kelas 5)"><select id="aiqk" style="max-width:130px"><option value="mix">Campuran</option><option value="mc">Pilihan ganda</option><option value="mr">Kompleks</option><option value="mj">Menjodohkan</option><option value="is">Isian singkat</option></select><input id="aiqn" type="number" min="1" max="20" value="5" style="max-width:90px"></div><input class="aikey" type="password" placeholder="API Key Claude (opsional, lebih stabil)" autocomplete="off"><button id="aiqb">✨ Buat Soal</button><small id="aiqm"></small></div></details>
@@ -299,6 +314,7 @@ room = {
     });
     pch.on('broadcast', { event: 'pred' }, ({ payload }) => { if (window.onPred) window.onPred(payload); });
     pch.on('broadcast', { event: 'chat' }, ({ payload }) => { if (window.onChat) window.onChat(payload); });
+    pch.on('broadcast', { event: 'guru' }, ({ payload }) => { if (window.onGuru) window.onGuru(payload); });
     pch.subscribe((status, error) => {
       roomStatus = status;
       roomError = error ? (error.message || String(error)) : '';
@@ -310,6 +326,7 @@ room = {
   },
   pred: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'pred', payload: pl }).catch(() => {}); },
   chat: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'chat', payload: pl }).catch(() => {}); },
+  guru: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'guru', payload: pl }).catch(() => {}); },
   presence: (obj) => {
     if (obj && obj.t === 'x') {
       if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'pos', payload: { id: myPeerId, bye: 1 } }).catch(() => {});
@@ -393,34 +410,14 @@ const AV=[
 {n:'Peneliti',s:'#f5d0b0',c:'#4a86d6',p:'#2b3a5c',hair:'#c8892f',ec:'#2a6aa8',hc:'#2f5fa8',bp:'#555d6e',h:'cap',g:1},
 {n:'Petualang',s:'#8d5a3c',c:'#d6493f',p:'#4a2b2b',hair:'#14100e',ec:'#3a2314',hc:'#e04040',bp:'#6b3b20',h:'band'},
 {n:'Robot',s:'#b9c4d0',c:'#7a8aa0',p:'#4f5a6a',ec:'#55eeff',bp:'#4a5563',h:'ant',robot:1},
-{n:'Kucing',s:'#f2a65a',c:'#9a65e0',p:'#51378c',ec:'#4aa86a',bp:'#7a5530',h:'cat'},
-{n:'Anak Laki-laki',s:'#d9a066',c:'#f4ac26',p:'#265cc4',hair:'#4a2c17',ec:'#3a5a6a',bp:'#2a7a85',glb:'models/anak_laki.glb'},
-{n:'Anak Perempuan',s:'#d9a066',c:'#f06eaa',p:'#563c8c',hair:'#4a2c17',ec:'#3a5a6a',bp:'#6a2a9a',glb:'models/anak_perempuan.glb'}];
+{n:'Kucing',s:'#f2a65a',c:'#9a65e0',p:'#51378c',ec:'#4aa86a',bp:'#7a5530',h:'cat'}];
 let av=0,wt=0;const CD=3.3;
 /* ---------- 3D ---------- */
 let SG,CG,BG,R3,SC,CM,me,dl,pvR,pvS,pvC,pvG,WF;const chests=[],kel=[];
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o||{}));
 const BM=c=>new THREE.MeshBasicMaterial({color:c});
 const mesh=(g,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;return o};
-/* ---------- Avatar model GLB (Anak Laki-laki / Perempuan): dimuat sekali lalu di-clone ---------- */
-const GLBC={};
-function loadKid(url){
- if(GLBC[url])return GLBC[url];
- return GLBC[url]=new Promise((ok,no)=>{
-  if(!THREE.GLTFLoader){no(new Error('GLTFLoader tidak ada'));return}
-  new THREE.GLTFLoader().load(url,g=>{
-   g.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;
-    const m=o.material;if(m&&m.map){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true}
-    const c=o.geometry.attributes.color;if(c&&!c.userData_fixed){const a=c.array;for(let i=0;i<a.length;i++)a[i]=Math.pow(a[i],1/2.2);c.userData_fixed=true;c.needsUpdate=true}});
-   ok(g.scene)},undefined,no)})}
-function buildKid(id){
- const A=AV[id],G=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),dm=()=>new THREE.Group(),sv=dm();sv.visible=false;
- G.add(body);G.userData={body,legs:[dm(),dm()],arms:[dm(),dm()],head,sv,kid:1};
- loadKid(A.glb).then(sc=>{const m=sc.clone(true);m.scale.setScalar(1.55);body.add(m)})
- .catch(e=>{console.warn('GLB gagal, pakai avatar bawaan',A.glb,e);const F=buildAv(id,1);Object.assign(G.userData,F.userData,{kid:0});for(const k of F.children.slice())G.add(k)});
- return G}
-function buildAv(id,noGlb){
- if(AV[id].glb&&!noGlb)return buildKid(id);
+function buildAv(id){
  SG=SG||new THREE.SphereGeometry(1,24,18);CG=CG||new THREE.CylinderGeometry(1,1,1,18);BG=BG||new THREE.BoxGeometry(1,1,1);
  const A=AV[id],G=new THREE.Group(),skin=M(A.s,{roughness:.55,emissive:A.s,emissiveIntensity:.1}),shirt=M(A.c),pants=M(A.p),white=M('#ffffff',{roughness:.2}),dark=M('#161212',{roughness:.3}),hm=A.hair?M(A.hair,{roughness:.7}):null,hat=A.hc?M(A.hc,{roughness:.7}):null,body=new THREE.Group();G.add(body);
  body.add(mesh(SG,shirt,0,.78,0,.3,.34,.24),mesh(CG,M('#3a2a1a'),0,.55,0,.29,.05,.23),mesh(SG,M(A.bp),0,.8,-.27,.22,.26,.1),mesh(CG,skin,0,.98,0,.09,.1,.09));
@@ -449,7 +446,7 @@ function buildAv(id,noGlb){
  body.add(mesh(BG,M('#e8b52a',{metalness:.6,roughness:.35}),0,.55,.235,.075,.065,.02));for(let k=0;k<3;k++){const by=.88-k*.14,bz=.24*Math.sqrt(Math.max(0,1-((by-.78)/.34)**2))+.004;body.add(mesh(SG,white,0,by,bz,.022,.022,.012))}
  for(const a of arms)a.add(mesh(CG,white,0,-.3,0,.1,.035,.1));for(const l of legs)l.add(mesh(BG,white,0,-.505,.06,.13,.03,.21));
  G.userData={body,legs,arms,head,sv};return G}
-function animAv(G,w,mv,t){const u=G.userData;u.legs[0].rotation.x=Math.sin(w)*.7*mv;u.legs[1].rotation.x=-Math.sin(w)*.7*mv;u.arms[0].rotation.x=-Math.sin(w)*.6*mv;u.arms[1].rotation.x=Math.sin(w)*.6*mv;u.body.position.y=Math.abs(Math.sin(w))*.05*mv+Math.sin(t*2)*.01;u.head.rotation.y=Math.sin(t*.8)*.08*(1-mv);if(u.kid)u.body.rotation.z=Math.sin(w)*.06*mv}
+function animAv(G,w,mv,t){const u=G.userData;u.legs[0].rotation.x=Math.sin(w)*.7*mv;u.legs[1].rotation.x=-Math.sin(w)*.7*mv;u.arms[0].rotation.x=-Math.sin(w)*.6*mv;u.arms[1].rotation.x=Math.sin(w)*.6*mv;u.body.position.y=Math.abs(Math.sin(w))*.05*mv+Math.sin(t*2)*.01;u.head.rotation.y=Math.sin(t*.8)*.08*(1-mv)}
 /* ===== Peti harta detail: dibuat sekali, digabung per material (hemat draw call), lalu di-clone ===== */
 function mergeG(L){const gs=L.map(([g,m])=>{const x=g.index?g.toNonIndexed():g.clone();x.applyMatrix4(m);return x});let n=0;for(const g of gs)n+=g.attributes.position.count;
  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),C=new Float32Array(n*3);let o=0;
@@ -1026,7 +1023,7 @@ function nearPlayers(){return peers.filter(p=>{const q=p.presence;return q&&Numb
 function chatLog(n,m,mine){const l=$('#chl'),d=document.createElement('div');if(mine)d.className='me';d.textContent=(mine?'Kamu':n)+': '+m;l.append(d);while(l.children.length>40)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 function openChat(f){chatOpen=true;$('#cpn').hidden=false;$('#cbtn').hidden=true;if(f)$('#chi').focus()}
 function closeChat(){chatOpen=false;$('#cpn').hidden=true;$('#chi').blur()}
-function sendChat(t){t=String(t||'').trim().slice(0,120);if(!t||mode!='s')return;const now=Date.now();if(now-lastChat<600)return;lastChat=now;room.chat({id:myPeerId,n:nm,m:t,x:+P.x.toFixed(2),y:+P.y.toFixed(2)});chatLog(nm,t,true);if(me)say(me,t)}
+function sendChat(t){t=String(t||'').trim().slice(0,120);if(!t||mode!='s')return;const now=Date.now();if(now-lastChat<600)return;lastChat=now;room.chat({id:myPeerId,n:nm,m:t,x:+P.x.toFixed(2),y:+P.y.toFixed(2),mp:MAPID});chatLog(nm,t,true);if(me)say(me,t)}
 window.onChat=p=>{if(mode!='s'||!p||!p.id||p.id===myPeerId)return;if(Math.hypot((+p.x||0)-P.x,(+p.y||0)-P.y)>9)return;const m=String(p.m||'').slice(0,120);if(!m)return;chatLog(String(p.n||'?').slice(0,16),m,false);const e=remoteAvatars[p.id];if(e)say(e.G,m);if(!chatOpen)openChat(false)};
 $('#cbtn').onclick=()=>openChat(true);$('#chx').onclick=closeChat;
 $('#chf').onsubmit=e=>{e.preventDefault();sendChat($('#chi').value);$('#chi').value=''};
@@ -1139,7 +1136,7 @@ function loop(t){if(mode!='s'){run=false;return}
  nearT=(open||caught||hunter)?null:OB.find(o=>o.k=='kelapa'&&o.i<MT.length&&Math.hypot(o.x-P.x,o.y-P.y)<o.r+1.3)||null;
  $('#hint').textContent=caught?'🔒 Kamu tertangkap! Tunggu pemain lain…':hunter?'🔥 MODE BEAST! Tangkap semua pemain lain ('+hSt.c+'/'+hSt.n+')':allFound()?'✅ Semua soal selesai! Jadilah skor TERTINGGI untuk aktifkan mode BEAST':lk()?(nearT?'🔒 Salah 2x! Tekan tombol sekop / E untuk memanjat dan baca materi':'🔒 Salah 2x! Cari pohon kelapa (cincin emas) dan baca materinya'):near?(touch?'Harta karun dekat! Tekan tombol sekop untuk menggali':'Harta karun di dekatmu! Tekan E / klik untuk menggali'):nearT?(touch?'Pohon kelapa! Tekan tombol untuk memanjat':'Pohon kelapa! Tekan E / klik untuk memanjat dan baca materi'):'Cari titik emas berkilau (puncak bukit: lompat naik tiap tingkat!)';
  {const rd=!!(near&&!lk())||!!nearT;$('#db').classList.toggle('rd',rd);$('#dl').textContent=(!near||lk())&&nearT?'PANJAT':'GALI'}
- hunterTick();chatTick();fxTick(dt);draw3();requestAnimationFrame(loop)
+ hunterTick();chatTick();fxTick(dt);try{guruTick(dt,1)}catch(err){console.warn('guru',err)}draw3();requestAnimationFrame(loop)
 }
 function climb(o){if(o.owl){open=true;K={};P.a=P.f=Math.atan2(o.y-P.y,o.x-P.x);toast('🦉 Kamu memegang burung hantu…',2000);showM(o);return}open=true;K={};const dx=o.x-P.x,dy=o.y-P.y,d=Math.hypot(dx,dy)||1;P.a=P.f=Math.atan2(dy,dx);P.x=o.x-dx/d*.42;P.y=o.y-dy/d*.42;cl={o,y:0,ph:'up'};toast('🌴 Di atas pohon kamu aman — hewan buas takut dan menjauh!',3500);sendP()}
 function showM(o){const m=$('#qm'),d=MT[o.i]||{t:'Materi',b:''};m.hidden=false;m.innerHTML='';
@@ -1223,7 +1220,7 @@ function mkLab(){const c=document.createElement('canvas');c.width=360;c.height=1
 function labDraw(L,n,s,top){const g=L.c.getContext('2d');g.clearRect(0,0,360,120);g.fillStyle=top?'#e8b04a':'rgba(20,14,6,.82)';g.beginPath();g.roundRect(4,4,352,112,26);g.fill();g.strokeStyle=top?'#fff':'#e8b04a';g.lineWidth=5;g.stroke();g.textAlign='center';g.fillStyle=top?'#2a1a05':'#fff';g.font='bold 40px sans-serif';g.fillText((top?'👑 ':'')+String(n).slice(0,12),180,52);g.font='34px sans-serif';g.fillText(s+' poin',180,96);L.sp.material.map.needsUpdate=true}
 function tm(){
  if(mode=='g'&&!$('#mon').hidden&&R4){
-  const t=performance.now()/1000,dt=Math.min(.1,t-tl||.016);tl=t;if(WF)WF.offset.y=t*1.25;try{animTick(dt,0)}catch(err){console.warn('animTick',err)}if(CAVE&&CAVE.chest)chestAnim(CAVE.chest,t,2);if(CAVE&&CAVE.bar)CAVE.bar.visible=false;for(const c of chests){const vi=c.userData.i<nSP();c.visible=vi;if(vi)chestAnim(c,t,2.4)}
+  const t=performance.now()/1000,dt=Math.min(.1,t-tl||.016);tl=t;if(WF)WF.offset.y=t*1.25;try{animTick(dt,0)}catch(err){console.warn('animTick',err)}try{guruTick(dt,0)}catch(err){console.warn('guru',err)}if(CAVE&&CAVE.chest)chestAnim(CAVE.chest,t,2);if(CAVE&&CAVE.bar)CAVE.bar.visible=false;for(const c of chests){const vi=c.userData.i<nSP();c.visible=vi;if(vi)chestAnim(c,t,2.4)}
   const w=tc.clientWidth,h=tc.clientHeight;if(w&&h&&(R4._w!=w||R4._h!=h)){R4.setSize(w,h,false);R4._w=w;R4._h=h;CT.aspect=w/h;CT.updateProjectionMatrix()}
   const top=Math.max(0,...peers.map(p=>p.presence.s||0)),ids=new Set();
   for(const p of peers){const q=p.presence,id=p.peer;ids.add(id);let e=TP[id];
@@ -1233,7 +1230,7 @@ function tm(){
    e.sc+=((tp?4.2:2)-e.sc)*Math.min(1,dt*3);G.scale.setScalar(e.sc);
    const k=q.n+'|'+q.s+'|'+tp;if(k!=e.k){e.k=k;labDraw(e.L,q.n,q.s||0,tp)}}
   for(const id in TP)if(!ids.has(id)){SC.remove(TP[id].G);delete TP[id]}
-  tcTick(dt);{const ce=Math.cos(el);CT.position.set(TC.x,TC.a,TC.z);CT.lookAt(TC.x-Math.sin(az)*ce*20,TC.a-Math.sin(el)*20,TC.z-Math.cos(az)*ce*20)}
+  let gcm=false;try{gcm=guruCam(dt)}catch(err){console.warn('guruCam',err)}if(!gcm){tcTick(dt);{const ce=Math.cos(el);CT.position.set(TC.x,TC.a,TC.z);CT.lookAt(TC.x-Math.sin(az)*ce*20,TC.a-Math.sin(el)*20,TC.z-Math.cos(az)*ce*20)}}
   dl.position.set(W/2+26,70,W/2+16);dl.target.position.set(W/2,0,W/2);tfog.color.set(MAPID=='kuburan'?'#1c2540':'#bfe6f5');SC.fog=tfog;FOGM.value=0;tkView();R4.render(SC,CT);
  }
  requestAnimationFrame(tm);
@@ -1457,5 +1454,243 @@ document.getElementById('delst').onclick=async()=>{
   el.textContent=data&&data.length?'✅ '+data.length+' data siswa dihapus.':noRow('player_stats');
  }catch(e){el.textContent='❌ Gagal menghapus: '+(e.message||e)}
 };
+
+/* =====================================================================
+   GURU — karakter pemandu (model guru.glb)
+   • Guru OFFLINE : berjalan acak keliling peta. Didekati pemain → balon petunjuk otomatis.
+   • Guru LOGIN   : (Mode Guru › Pantau) dikendalikan penuh: gerak, teks, terbang kapan saja.
+   Sinkron ke semua pemain lewat channel Supabase (event 'guru').
+   Model: taruh guru.glb satu folder dengan index.html. Jika file/GLTFLoader gagal, dipakai model sederhana.
+   ===================================================================== */
+const GRU_FILE='guru.glb',GRU_H=1.7,GRU_PV=.73;
+const GRU={root:null,yaw:null,lean:null,mdl:null,kind:'',mixer:null,act:{},curA:null,tag:null,bc:null,bs:null,bUntil:0,aura:null,
+ x:20,y:14,z:0,vz:0,f:1.2,fl:0,spd:0,lc:0,w:0,m:'',req:0,on:0,sent:0,ls:'',lt:0,lastNp:0,lsn:'',lastChat:0,pc:0,hn:0,hnext:0,hlast:'',
+ a:{x:20,y:14,r:.5,ig:0,tr:0,fa:1.2,sd:1,tt:0,tx:20,ty:14,idle:0}};
+const GRC={on:true,fly:false,alt:10,gd:7};            /* kontrol guru: on = login/kendalikan, fly = mode terbang */
+const GRK={},grpad={fw:0,sd:0,up:0};                 /* tombol tambahan + d-pad layar sentuh */
+let GRH=null,GRN=null;const GRSRC={};                /* GRH = status guru ONLINE, GRN = status guru OTOMATIS dari pemimpin */
+const lerpAng=(a,b,k)=>{let d=b-a;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k};
+const guCtl=()=>mode=='g'&&GRC.on&&!$('#mon').hidden&&!!SC&&!!R4;
+
+/* ---------- pembuatan karakter ---------- */
+function guTagDraw(on){const g=GRU.tag.c.getContext('2d');g.clearRect(0,0,320,80);g.fillStyle=on?'rgba(22,120,70,.95)':'rgba(30,70,140,.93)';g.beginPath();g.roundRect(6,10,308,60,28);g.fill();g.strokeStyle='#ffd36b';g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(on?'🎓 Guru • ONLINE':'🎓 Guru Pemandu',160,41);GRU.tag.sp.material.map.needsUpdate=true}
+function guMake(){
+ const T=THREE,root=new T.Group(),yaw=new T.Group(),lean=new T.Group();
+ lean.position.y=GRU_PV;yaw.add(lean);root.add(yaw);
+ const tg=mkTag();tg.sp.material.fog=false;tg.sp.position.y=2.2;root.add(tg.sp);
+ const c=document.createElement('canvas');c.width=560;c.height=300;
+ const bs=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:false,fog:false}));
+ bs.scale.set(4.2,2.25,1);bs.position.y=2.5+1.125;bs.renderOrder=8;bs.visible=false;root.add(bs);
+ const ac=document.createElement('canvas');ac.width=ac.height=64;{const x=ac.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,230,140,.9)');gr.addColorStop(1,'rgba(255,200,80,0)');x.fillStyle=gr;x.fillRect(0,0,64,64)}
+ const au=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ac),transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
+ au.scale.set(2.8,2.8,1);au.position.y=.9;au.visible=false;root.add(au);
+ const wh=new T.Group();wh.position.y=-GRU_PV;lean.add(wh);const wg=mkWings(wh);wg.scale.set(1.25,1.25,1.25);wg.position.y=.02;
+ Object.assign(GRU,{root,yaw,lean,tag:tg,bc:c,bs,aura:au,wg});
+ guTagDraw(0);
+ const fb=buildAv(2);fb.position.y=-GRU_PV;guSetModel(fb,'proc');      /* model sementara/cadangan */
+ guInit()}
+function guSetModel(obj,kind,mx,act){if(GRU.mdl)GRU.lean.remove(GRU.mdl);GRU.mdl=obj;GRU.kind=kind;GRU.mixer=mx||null;GRU.act=act||{};GRU.curA=null;GRU.lean.add(obj)}
+function guLoad(){
+ if(GRU.req)return;GRU.req=1;
+ if(!THREE.GLTFLoader){console.warn('GLTFLoader tidak termuat — guru memakai model sederhana');return}
+ try{new THREE.GLTFLoader().load(GRU_FILE,gl=>{try{guUse(gl)}catch(e){console.warn('guru.glb gagal dipasang',e)}},undefined,e=>console.warn('guru.glb gagal dimuat — pastikan file guru.glb satu folder dengan index.html',e&&e.message||e))}catch(e){console.warn(e)}}
+function guUse(gl){
+ const T=THREE,m=gl.scene,sh=QS[QL].sh>0,cap=QL=='hi'?1024:QL=='mid'?768:512;
+ m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=sh;o.receiveShadow=false;
+  (Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
+   /* tanpa env-map, metalness 1 tampil gelap → dibuat matte; map normal/roughness dibuang (ringan) */
+   mt.metalness=0;mt.roughness=.85;mt.metalnessMap=null;mt.roughnessMap=null;mt.normalMap=null;
+   try{const mp=mt.map,im=mp&&mp.image,w=im&&(im.width||im.naturalWidth),h=im&&(im.height||im.naturalHeight);
+    if(w&&h&&Math.max(w,h)>cap){const s=cap/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+     const t2=new T.CanvasTexture(c);t2.flipY=mp.flipY;t2.encoding=mp.encoding;t2.wrapS=mp.wrapS;t2.wrapT=mp.wrapT;t2.anisotropy=2;mp.dispose();mt.map=t2}}catch(e){console.warn('skala tekstur guru',e)}
+   mt.needsUpdate=true})});
+ m.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(m),hh=bb.max.y-bb.min.y,s=hh>.01?GRU_H/hh:1;
+ m.scale.setScalar(s);m.position.set(0,-GRU_PV-bb.min.y*s,0);
+ const mx=new T.AnimationMixer(m),act={};for(const c of gl.animations){const a=mx.clipAction(c);act[c.name.toLowerCase()]=a}
+ if(!act.idle&&gl.animations[0])act.idle=mx.clipAction(gl.animations[0]);
+ guSetModel(m,'glb',mx,act)}
+function guAnim(n,ts){const a=GRU.act[n]||GRU.act.idle;if(!a)return;if(GRU.curA!==a){a.reset().play();if(GRU.curA)GRU.curA.crossFadeTo(a,.25,false);else a.fadeIn(.2);GRU.curA=a}a.timeScale=ts}
+
+/* ---------- balon kata ---------- */
+function guSay(text,ms){
+ const c=GRU.bc,g=c.getContext('2d');text=String(text||'');g.clearRect(0,0,c.width,c.height);g.font='bold 30px sans-serif';
+ const words=text.replace(/\s+/g,' ').trim().split(' '),L=[''];
+ for(const w of words){const cur=L[L.length-1],t=cur?cur+' '+w:w;if(g.measureText(t).width<=500||!cur)L[L.length-1]=t;else L.push(w)}
+ const ls=L.slice(0,6);if(L.length>6)ls[5]=ls[5].replace(/.{0,2}$/,'…');
+ const lh=38,bh=ls.length*lh+24,by=c.height-34-bh;
+ g.fillStyle='rgba(255,255,255,.97)';g.strokeStyle='#e8b04a';g.lineWidth=4;g.beginPath();g.roundRect(10,by,540,bh,24);g.fill();g.stroke();
+ g.beginPath();g.moveTo(250,by+bh-2);g.lineTo(280,by+bh+30);g.lineTo(310,by+bh-2);g.fill();
+ g.fillStyle='#2a1a05';g.textAlign='center';g.textBaseline='middle';ls.forEach((l,i)=>g.fillText(l,280,by+12+lh/2+i*lh));
+ GRU.bs.material.map.needsUpdate=true;GRU.bs.visible=true;GRU.bUntil=performance.now()+(ms||Math.min(14000,4500+text.length*70))}
+
+/* ---------- petunjuk otomatis (guru offline) ---------- */
+const GRU_HG=['Halo! Aku guru pemandu. Cari titik emas berkilau di tanah, lalu tekan E / tombol sekop untuk menggali peti.',
+ 'Tiap peti berisi satu soal. Jawaban benar pertama kali +10 poin, plus bonus kalau cepat. Jawaban salah −5 poin.',
+ 'Salah 2x berturut-turut, kamu terkunci! Cari pohon kelapa bercincin emas, panjat, lalu baca materinya dulu.',
+ 'Jawab benar 3x berturut-turut, kamu dapat sayap 20 detik. Terbang dan cari peti dari atas!',
+ 'Awas hewan buas! Kalau kamu digigit, skor kembali ke 0. Memanjat pohon kelapa membuatmu aman.',
+ 'Jangan dekati tepi peta, ada jurang! Jatuh ke jurang juga membuat skormu kembali ke 0.',
+ 'Beberapa peti ada di puncak bukit bertingkat. Tekan Lompat untuk naik satu tingkat demi satu tingkat.',
+ 'Selesaikan semua soal dan raih skor tertinggi: kamu jadi BEAST dan bisa menangkap pemain lain!',
+ 'Ada gua rahasia. Hanya pemain dengan skor di bawah 20 yang boleh masuk, isinya semua materi.',
+ 'Dekati pemain lain untuk chat. Kalau aku sedang online, kamu juga boleh bertanya padaku lewat chat.'];
+const GRU_HM={es:'Di Dunia Es, gali peti di sungai es dan dapatkan ikan! Hati-hati beruang kutub dan serigala.',
+ kuburan:'Kabut tebal! Setiap kali kamu menjawab soal, kabut hilang 10 detik. Awas pocong dan kuntilanak!',
+ harta:'Sungai bisa diseberangi lewat jembatan kayu. Hati-hati T-Rex dan harimau di hutan.'};
+function guHint(){
+ const C=[];
+ if(caught)C.push('Kamu ditangkap BEAST! Sabar ya, tunggu pemain lain. Kalau BEAST pergi, kamu bebas lagi.');
+ else if(hunter)C.push('Kamu BEAST sekarang! Kejar dan tangkap semua pemain lain sampai habis.');
+ else{if(lk()&&wr>=2)C.push('Terkunci? Cari pohon kelapa bercincin emas, tekan E untuk memanjat dan baca materinya sampai selesai.');
+  if(allFound())C.push('Semua soal sudah kamu selesaikan! Raih skor tertinggi untuk berubah jadi BEAST.');
+  if(wingT>0)C.push('Sayapmu aktif! Terbang tinggi dan cari kilau emas peti yang belum digali.')}
+ if(!C.length)GRU.hlast='';else if(C[0]!==GRU.hlast){GRU.hlast=C[0];return C[0]}
+ const G=GRU_HG.slice();G.push(touch?'Di HP: joystick kiri untuk jalan, geser layar sebelah kanan untuk memutar kamera.':'Di komputer: WASD / panah untuk jalan, Spasi untuk lompat, E atau klik untuk menggali.');if(GRU_HM[MAPID])G.push(GRU_HM[MAPID]);
+ return G[GRU.hn++%G.length]}
+
+/* ---------- jaringan ---------- */
+window.onGuru=p=>{
+ if(!p||p.m!==MAPID||p.id===myPeerId)return;const now=performance.now();
+ if(p.on){if(p.bye){if(GRH&&GRH.id===p.id)GRH=null;return}
+  if(!Number.isFinite(+p.x)||!Number.isFinite(+p.y))return;
+  GRH={id:p.id,m:p.m,x:+p.x,y:+p.y,z:+p.z||0,f:+p.f||0,fl:p.fl?1:0,t:now};return}
+ GRSRC[p.id]=now;let b=null;for(const k in GRSRC){if(now-GRSRC[k]>2000){delete GRSRC[k];continue}if(b===null||k<b)b=k}
+ if(p.id!==b||!Number.isFinite(+p.x)||!Number.isFinite(+p.y))return;
+ GRN={m:p.m,x:+p.x,y:+p.y,f:+p.f||0,t:now}};
+function guSend(){
+ if(!guCtl())return;const now=performance.now(),s=[GRU.x.toFixed(2),GRU.y.toFixed(2),GRU.z.toFixed(2),GRU.f.toFixed(2),GRC.fly?1:0].join('|');
+ if(s===GRU.ls&&now-GRU.lt<1000)return;GRU.ls=s;GRU.lt=now;GRU.sent=1;
+ room.guru({id:myPeerId,m:MAPID,on:1,x:+GRU.x.toFixed(2),y:+GRU.y.toFixed(2),z:+GRU.z.toFixed(2),f:+GRU.f.toFixed(2),fl:GRC.fly?1:0})}
+function guBye(){if(GRU.sent){GRU.sent=0;GRU.ls='';room.guru({id:myPeerId,m:MAPID,on:1,bye:1})}}
+setInterval(()=>{try{guSend()}catch(e){}},120);
+addEventListener('pagehide',()=>{try{guBye()}catch(e){}});
+
+/* ---------- gerak: guru OTOMATIS (offline) ---------- */
+function guInit(){const a=GRU.a;let x=20,y=14;for(let i=0;i<80;i++){const cx=8+Math.random()*28,cy=8+Math.random()*28;if(aOK(cx,cy,.5,0,0)){x=cx;y=cy;break}}
+ GRU.x=a.x=x;GRU.y=a.y=y;a.tx=x;a.ty=y;a.tt=0;a.idle=0;GRU.z=0;GRU.vz=0;GRU.fl=0;GRU.f=a.fa=Math.random()*6.28}
+function guNpc(dt,stu,now){
+ const t=now/1000,ld=predLeader(),lead=!!stu&&ld===myPeerId,fresh=!!GRN&&GRN.m===MAPID&&now-GRN.t<2500;
+ if(lead||ld===null||!fresh){
+  const a=GRU.a;a.x=GRU.x;a.y=GRU.y;a.fa=GRU.f;
+  let nd=99,nt=null;for(const o of targetsOf(stu)){const d=Math.hypot(o.x-a.x,o.y-a.y);if(d<nd){nd=d;nt=o}}
+  if(nt&&nd<4.8){GRU.f=lerpAng(GRU.f,Math.atan2(nt.y-a.y,nt.x-a.x),Math.min(1,dt*5));a.idle=t+1}      /* ada pemain dekat: berhenti & menghadap */
+  else{
+   if(t>a.tt||Math.hypot(a.tx-a.x,a.ty-a.y)<1){if(a.tt&&Math.random()<.5)a.idle=t+2+Math.random()*3;
+    for(let k=0;k<50;k++){const x=6+Math.random()*88,y=6+Math.random()*88;if(aOK(x,y,.5,0,0)){a.tx=x;a.ty=y;break}}a.tt=t+22}
+   if(a.idle<=t){const wp=brWay(a,a.tx,a.ty);if(stepA(a,wp[0],wp[1],1.6,dt)){GRU.x=a.x;GRU.y=a.y;GRU.f=a.fa}}}
+  if(lead){const s=GRU.x.toFixed(2)+'|'+GRU.y.toFixed(2)+'|'+GRU.f.toFixed(1);if((s!==GRU.lsn&&now-GRU.lastNp>170)||now-GRU.lastNp>1500){GRU.lsn=s;GRU.lastNp=now;room.guru({id:myPeerId,m:MAPID,on:0,x:+GRU.x.toFixed(2),y:+GRU.y.toFixed(2),f:+GRU.f.toFixed(2)})}}
+ }else{
+  const k=Math.min(1,dt*9);if(Math.hypot(GRN.x-GRU.x,GRN.y-GRU.y)>10){GRU.x=GRN.x;GRU.y=GRN.y}else{GRU.x+=(GRN.x-GRU.x)*k;GRU.y+=(GRN.y-GRU.y)*k}GRU.f=lerpAng(GRU.f,GRN.f,k)}
+ GRU.fl+=(0-GRU.fl)*Math.min(1,dt*6);GRU.z+=(0-GRU.z)*Math.min(1,dt*4)}
+/* ---------- gerak: guru ONLINE di layar siswa / pantau lain ---------- */
+function guFollow(H,dt){const k=Math.min(1,dt*10);
+ if(Math.hypot(H.x-GRU.x,H.y-GRU.y)>12){GRU.x=H.x;GRU.y=H.y}else{GRU.x+=(H.x-GRU.x)*k;GRU.y+=(H.y-GRU.y)*k}
+ GRU.z+=(H.z-GRU.z)*k;GRU.f=lerpAng(GRU.f,H.f,k);GRU.fl+=(H.fl-GRU.fl)*Math.min(1,dt*6);GRU.a.x=GRU.x;GRU.a.y=GRU.y}
+/* ---------- gerak: guru dikendalikan LANGSUNG oleh guru (login) ---------- */
+function guPush(x,y){
+ for(const o of OB){if(o.k=='kelapa'&&o.i>=MT.length)continue;if(o.k=='cave'&&GRU.z>3.5)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),m=o.r+.35;if(d<m&&d>0){x=o.x+dx/d*m;y=o.y+dy/d*m}}
+ if(RIVER&&!RIVER.walk&&!onBr(x,y)){const d=x-rx(y);if(Math.abs(d)<RIVER.w)x=rx(y)+(d<0?-1:1)*RIVER.w}
+ return[x,y]}
+function guHuman(dt){
+ const k=TK,fw=Math.max(-1,Math.min(1,(k.KeyW?1:0)-(k.KeyS?1:0)+grpad.fw)),sd=Math.max(-1,Math.min(1,(k.KeyD?1:0)-(k.KeyA?1:0)+grpad.sd)),run=(k.ShiftLeft||k.ShiftRight)?1:0,
+  fx=-Math.sin(az),fz=-Math.cos(az),gx=Math.cos(az),gz=-Math.sin(az),fly=GRC.fly;
+ let vx=fx*fw+gx*sd,vy=fz*fw+gz*sd;const L0=Math.hypot(vx,vy);if(L0>1){vx/=L0;vy/=L0}
+ if(L0>.05){const sp=fly?(run?20:10):(run?6.3:3.4);let nx=GRU.x+vx*sp*dt,ny=GRU.y+vy*sp*dt;
+  if(!fly){const ok=(x,y)=>gh(x,y)<=GRU.z+1.05;let p=guPush(nx,ny);
+   if(ok(p[0],p[1])){nx=p[0];ny=p[1]}else{p=guPush(nx,GRU.y);if(ok(p[0],p[1])){nx=p[0];ny=p[1]}else{p=guPush(GRU.x,ny);if(ok(p[0],p[1])){nx=p[0];ny=p[1]}else{nx=GRU.x;ny=GRU.y}}}}
+  GRU.x=Math.min(W-1,Math.max(1,nx));GRU.y=Math.min(W-1,Math.max(1,ny));GRU.f=lerpAng(GRU.f,Math.atan2(vy,vx),Math.min(1,dt*12))}
+ GRU.fl+=((fly?1:0)-GRU.fl)*Math.min(1,dt*6);
+ const g0=gh(GRU.x,GRU.y);
+ if(fly){const up=(GRK.Space?1:0)-(GRK.KeyC?1:0)+grpad.up;GRC.alt=Math.max(.8,Math.min(45,GRC.alt+up*9*dt));GRU.z+=(g0+GRC.alt-GRU.z)*Math.min(1,dt*6);GRU.vz=0}
+ else{if(GRK.Space&&GRU.z<=g0+.06&&GRU.vz<=0)GRU.vz=6.8;
+  if(GRU.z>g0+.01||GRU.vz>0){GRU.vz-=22*dt;GRU.z+=GRU.vz*dt;if(GRU.z<=g0){GRU.z=g0;GRU.vz=0}}else{GRU.z+=(g0-GRU.z)*Math.min(1,dt*20);GRU.vz=0}}
+ GRU.a.x=GRU.x;GRU.a.y=GRU.y}
+/* kamera mengikuti guru (mode pantau) */
+function guruCam(dt){
+ if(!guCtl()||!GRU.root)return false;const k=TK;
+ if(k.ArrowLeft)az+=dt*1.6;if(k.ArrowRight)az-=dt*1.6;if(k.ArrowUp)el=Math.max(-.4,el-dt*1.2);if(k.ArrowDown)el=Math.min(1.5,el+dt*1.2);
+ if(k.KeyE)GRC.gd=Math.min(40,GRC.gd+dt*10);if(k.KeyQ)GRC.gd=Math.max(2.5,GRC.gd-dt*10);
+ const ce=Math.cos(el),fx=-Math.sin(az)*ce,fy=-Math.sin(el),fz=-Math.cos(az)*ce,tx=GRU.x,ty=GRU.z+1.35,tz=GRU.y;
+ let cx=tx-fx*GRC.gd,cy=ty-fy*GRC.gd,cz=tz-fz*GRC.gd;const gm=gh(cx,cz)+.6;if(cy<gm)cy=gm;
+ CT.position.set(cx,cy,cz);CT.lookAt(tx,ty,tz);return true}
+
+/* ---------- tick utama (dipanggil tiap frame: siswa stu=1, pantau stu=0) ---------- */
+function guruTick(dt,stu){
+ if(!SC||typeof THREE=='undefined'||!(dt>0))return;
+ if(!GRU.root)guMake();
+ if(GRU.root.parent!==SC)SC.add(GRU.root);
+ guLoad();
+ const now=performance.now(),px=GRU.x,py=GRU.y;
+ if(GRU.m!==MAPID){GRU.m=MAPID;GRH=null;GRN=null;for(const k in GRSRC)delete GRSRC[k];guInit();GRU.hnext=0}
+ const ctl=guCtl(),hOn=!ctl&&!!GRH&&GRH.m===MAPID&&now-GRH.t<2200;
+ if(GRU.pc&&!ctl)guBye();GRU.pc=ctl;
+ let st=0;
+ if(ctl){guHuman(dt);st=1}else if(hOn){guFollow(GRH,dt);st=1}else guNpc(dt,stu,now);
+ const R=GRU,t=now/1000;
+ R.spd+=(Math.min(30,Math.hypot(R.x-px,R.y-py)/dt)-R.spd)*Math.min(1,dt*8);
+ if(R.on!==st){R.on=st;guTagDraw(st);if(stu&&st&&mode=='s')toast('🎓 Guru sedang online! Dekati lalu buka chat untuk bertanya.',5000)}
+ /* petunjuk otomatis: hanya saat guru offline & ada pemain dekat */
+ if(stu&&mode=='s'&&!st&&!gameOver&&(!open||caught)&&now>R.hnext&&Math.hypot(P.x-R.x,P.y-R.y)<4.6){const h=guHint(),ms=Math.min(11000,5500+h.length*60);guSay(h,ms);R.hnext=now+ms+4500}
+ /* tampilan */
+ R.root.position.set(R.x,R.z,R.y);R.yaw.rotation.y=Math.PI/2-R.f;
+ const fl=R.fl>.5,lt=fl?(R.spd>10?1.3:R.spd>1.5?1:.12):0;R.lc+=(lt-R.lc)*Math.min(1,dt*5);R.lean.rotation.x=R.lc;
+ R.yaw.position.y=R.fl>.05?Math.sin(t*2.4)*.1*R.fl:0;
+ R.wg.visible=R.fl>.05;if(R.wg.visible){const f=Math.sin(t*(R.spd>1.5?14:6))*.45;R.wg.children[0].rotation.z=.5+f;R.wg.children[1].rotation.z=-.5-f}
+ R.aura.visible=R.fl>.3;if(R.aura.visible)R.aura.material.opacity=.45+Math.sin(t*5)*.2;
+ if(R.kind=='glb'&&R.mixer){const n=fl||R.spd<.2?'idle':R.spd>4.2?'run':'walk';guAnim(n,n=='walk'?Math.max(.6,Math.min(2,R.spd/1.9)):n=='run'?Math.max(.8,Math.min(1.6,R.spd/6.3)):1);R.mixer.update(dt)}
+ else if(R.mdl&&R.mdl.userData&&R.mdl.userData.legs){R.w+=dt*Math.min(R.spd,8)*3.2;animAv(R.mdl,R.w,Math.min(1,R.spd/1.5),t)}
+ if(R.bs.visible&&now>R.bUntil)R.bs.visible=false}
+
+/* ---------- siswa: chat dengan guru ---------- */
+{const oldNP=nearPlayers;
+ nearPlayers=function(){const L=oldNP();if(mode=='s'&&GRU.on&&Math.hypot(P.x-GRU.x,P.y-GRU.y)<7)L.unshift({peer:'guru',presence:{n:'Guru',x:GRU.x,y:GRU.y}});return L}}
+{const oc=window.onChat;
+ window.onChat=p=>{
+  if(!p||!p.id||p.id===myPeerId)return;
+  if(p.mp&&p.mp!==MAPID)return;
+  if(mode=='g'){if(p.gr)return;if(Math.hypot((+p.x||0)-GRU.x,(+p.y||0)-GRU.y)>9)return;guChatLog(String(p.n||'?').slice(0,16),String(p.m||'').slice(0,120),0);return}
+  if(mode=='s'&&p.gr){const m=String(p.m||'').slice(0,160);if(!m)return;if(!p.all&&Math.hypot((+p.x||0)-P.x,(+p.y||0)-P.y)>9)return;
+   guSay(m);if(p.all)toast('📢 Guru: '+m,6500);chatLog('Guru',m,false);if(!chatOpen&&!gameOver)openChat(false);return}
+  if(oc)oc(p)}}
+
+/* ---------- panel guru (Mode Guru › Pantau) ---------- */
+const gE=id=>document.getElementById(id);
+function guChatLog(n,m,mine){const l=gE('gcl');if(!l)return;const d=document.createElement('div');if(mine)d.className='me';d.textContent=(mine?'':n+': ')+m;l.append(d);while(l.children.length>40)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+function guSendText(t){
+ t=String(t||'').trim();if(!t||mode!='g')return;const now=Date.now();if(now-GRU.lastChat<400)return;GRU.lastChat=now;
+ const all=t[0]=='!',m=(all?t.slice(1):t).trim().slice(0,160);if(!m)return;
+ room.chat({id:myPeerId,n:'Guru',m,x:+GRU.x.toFixed(2),y:+GRU.y.toFixed(2),gr:1,all:all?1:0,mp:MAPID});
+ if(GRU.root)guSay(m);guChatLog('Kamu',(all?'📢 ':'')+m,1)}
+function guUI(){
+ const on=GRC.on;gE('gct').textContent='🎓 Kendalikan Guru: '+(on?'ON':'OFF');gE('gct').classList.toggle('on',on);
+ gE('gfl').textContent='🕊 Terbang: '+(GRC.fly?'ON':'OFF');gE('gfl').classList.toggle('on',GRC.fly);gE('gfl').disabled=!on;{const b=gE('gfb');b.hidden=!on;b.classList.toggle('on',GRC.fly);b.textContent=GRC.fly?'🕊 Mendarat':'🕊 Terbang'}
+ gE('gst').textContent=on?'ONLINE':'offline (otomatis)';gE('gst').className=on?'ok':'';
+ const h=gE('thint');if(h)h.textContent=on?'🎓 WASD jalan · Shift lari · F / T terbang · Spasi lompat/naik · C turun · Q/E jarak kamera · ←→↑↓ atau seret = putar kamera · V = kamera bebas':'🎮 WASD gerak · ←→ noleh · ↑↓ lihat atas/bawah · Q/E turun/naik · Shift cepat · V = kendalikan guru'}
+function guFly(v){if(!GRC.on)return;GRC.fly=!!v;if(v)GRC.alt=Math.max(10,GRU.z-gh(GRU.x,GRU.y));guUI();}
+function guCtlSet(v){
+ if(v===GRC.on)return;
+ if(!v&&CT){TC.x=CT.position.x;TC.z=CT.position.z;TC.a=Math.max(4,Math.min(140,CT.position.y))}      /* kamera bebas mulai dari posisi kamera terakhir */
+ GRC.on=v;if(v){el=.5}else{GRC.fly=false;guBye()}guUI()}
+gE('gct').onclick=()=>guCtlSet(!GRC.on);
+gE('gfl').onclick=()=>guFly(!GRC.fly);gE('gfb').onclick=()=>guFly(!GRC.fly);
+gE('gtg').onclick=()=>{const b=gE('gpb');b.hidden=!b.hidden;gE('gtg').textContent=b.hidden?'▴':'▾'};
+if(innerWidth<720){gE('gpb').hidden=true;gE('gtg').textContent='▴'}
+gE('gcf').onsubmit=e=>{e.preventDefault();guSendText(gE('gci').value);gE('gci').value=''};
+document.querySelectorAll('#gpn .gq button').forEach(b=>b.onclick=()=>guSendText(b.dataset.t));
+document.querySelectorAll('#gpd button').forEach(b=>{const d=b.dataset.d,set=v=>{if(d=='fw')grpad.fw=v;else if(d=='bk')grpad.fw=-v;else if(d=='rt')grpad.sd=v;else if(d=='lf')grpad.sd=-v;else if(d=='up')grpad.up=v;else grpad.up=-v};
+ b.onpointerdown=e=>{e.preventDefault();set(1)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>set(0)});
+addEventListener('keydown',e=>{if(!tkOK(e))return;
+ if(e.code=='KeyV'&&!e.repeat){e.preventDefault();guCtlSet(!GRC.on)}
+ else if((e.code=='KeyF'||e.code=='KeyT')&&!e.repeat&&GRC.on){e.preventDefault();guFly(!GRC.fly)}
+ else if((e.code=='Space'||e.code=='KeyC')&&GRC.on){e.preventDefault();GRK[e.code]=1}});
+addEventListener('keyup',e=>{GRK[e.code]=0});addEventListener('blur',()=>{for(const k in GRK)GRK[k]=0});
+tc.onwheel=e=>{e.preventDefault();if(guCtl())GRC.gd=Math.min(40,Math.max(2.5,GRC.gd*(e.deltaY<0?.9:1.1)));else TC.a=Math.min(140,Math.max(4,TC.a*(e.deltaY<0?.9:1.1)))};
+gE('zi').onclick=()=>{if(guCtl())GRC.gd=Math.max(2.5,GRC.gd/1.25);else TC.a=Math.max(4,TC.a/1.25)};
+gE('zo').onclick=()=>{if(guCtl())GRC.gd=Math.min(40,GRC.gd*1.25);else TC.a=Math.min(140,TC.a*1.25)};
+$('#bt').addEventListener('click',()=>{guBye()});
+document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t!='mon')guBye()}));
+{const st0=window.startT;window.startT=m=>{st0(m);GRC.on=true;GRC.fly=false;el=.5;guUI()}}
+guUI();
+
 </script>
 </body></html>
