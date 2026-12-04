@@ -1462,7 +1462,7 @@ document.getElementById('delst').onclick=async()=>{
    Sinkron ke semua pemain lewat channel Supabase (event 'guru').
    Model: taruh guru.glb satu folder dengan index.html. Jika file/GLTFLoader gagal, dipakai model sederhana.
    ===================================================================== */
-const GRU_FILE='guru.glb',GRU_H=1.7,GRU_PV=.73;
+const GRU_FILES=['models/guru.glb','guru.glb'],GRU_H=1.7,GRU_PV=.73;
 const GRU={root:null,yaw:null,lean:null,mdl:null,kind:'',mixer:null,act:{},curA:null,tag:null,bc:null,bs:null,bUntil:0,aura:null,
  x:20,y:14,z:0,vz:0,f:1.2,fl:0,spd:0,lc:0,w:0,m:'',req:0,on:0,sent:0,ls:'',lt:0,lastNp:0,lsn:'',lastChat:0,pc:0,hn:0,hnext:0,hlast:'',
  a:{x:20,y:14,r:.5,ig:0,tr:0,fa:1.2,sd:1,tt:0,tx:20,ty:14,idle:0}};
@@ -1493,7 +1493,9 @@ function guSetModel(obj,kind,mx,act){if(GRU.mdl)GRU.lean.remove(GRU.mdl);GRU.mdl
 function guLoad(){
  if(GRU.req)return;GRU.req=1;
  if(!THREE.GLTFLoader){console.warn('GLTFLoader tidak termuat — guru memakai model sederhana');return}
- try{new THREE.GLTFLoader().load(GRU_FILE,gl=>{try{guUse(gl)}catch(e){console.warn('guru.glb gagal dipasang',e)}},undefined,e=>console.warn('guru.glb gagal dimuat — pastikan file guru.glb satu folder dengan index.html',e&&e.message||e))}catch(e){console.warn(e)}}
+ const tryLoad=i=>{if(i>=GRU_FILES.length){console.warn('guru.glb tidak ditemukan di',GRU_FILES.join(' / '),'— guru memakai model sederhana');return}
+  try{new THREE.GLTFLoader().load(GRU_FILES[i],gl=>{try{guUse(gl)}catch(e){console.warn('guru.glb gagal dipasang',e)}},undefined,e=>{console.warn('gagal memuat',GRU_FILES[i],e&&e.message||e);tryLoad(i+1)})}catch(e){console.warn(e);tryLoad(i+1)}};
+ tryLoad(0)}
 function guUse(gl){
  const T=THREE,m=gl.scene,sh=QS[QL].sh>0,cap=QL=='hi'?1024:QL=='mid'?768:512;
  m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=sh;o.receiveShadow=false;
