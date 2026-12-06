@@ -1509,7 +1509,7 @@ const lerpAng=(a,b,k)=>{let d=b-a;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.
 const guCtl=()=>mode=='g'&&GRC.on&&!$('#mon').hidden&&!!SC&&!!R4;
 
 /* ---------- pembuatan karakter ---------- */
-function guTagDraw(on){const g=GRU.tag.c.getContext('2d');g.clearRect(0,0,320,80);g.fillStyle=on?'rgba(22,120,70,.95)':'rgba(30,70,140,.93)';g.beginPath();g.roundRect(6,10,308,60,28);g.fill();g.strokeStyle='#ffd36b';g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(on?'🎓 Guru • ONLINE':'🎓 Guru Pemandu',160,41);GRU.tag.sp.material.map.needsUpdate=true}
+function guTagDraw(on){const g=GRU.tag.c.getContext('2d');g.clearRect(0,0,320,80);g.fillStyle=on?'rgba(22,120,70,.95)':'rgba(30,70,140,.93)';g.beginPath();g.roundRect(6,10,308,60,28);g.fill();g.strokeStyle='#ffd36b';g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(on?'🎓 Guru • ONLINE':'🎓 Pak Sule',160,41);GRU.tag.sp.material.map.needsUpdate=true}
 function guMake(){
  const T=THREE,root=new T.Group(),yaw=new T.Group(),lean=new T.Group();
  lean.position.y=GRU_PV;yaw.add(lean);root.add(yaw);
@@ -1562,7 +1562,7 @@ function guSay(text,ms){
  GRU.bs.material.map.needsUpdate=true;GRU.bs.visible=true;GRU.bUntil=performance.now()+(ms||Math.min(14000,4500+text.length*70))}
 
 /* ---------- petunjuk otomatis (guru offline) ---------- */
-const GRU_HG=['Halo! Aku guru pemandu. Cari titik emas berkilau di tanah, lalu tekan E / tombol sekop untuk menggali peti.',
+const GRU_HG=['Halo! Aku Pak Sule. Cari titik emas berkilau di tanah, lalu tekan E / tombol sekop untuk menggali peti.',
  'Tiap peti berisi satu soal. Jawaban benar pertama kali +10 poin, plus bonus kalau cepat. Jawaban salah −5 poin.',
  'Salah 2x berturut-turut, kamu terkunci! Cari pohon kelapa bercincin emas, panjat, lalu baca materinya dulu.',
  'Jawab benar 3x berturut-turut, kamu dapat sayap 20 detik. Terbang dan cari peti dari atas!',
