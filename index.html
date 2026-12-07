@@ -1731,12 +1731,12 @@ document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',
 guUI();
 
 /* ===================== LOBI KABIN PESAWAT + SKIN + TERJUN PAYUNG ===================== */
-var SK=[0,0,0,0,0],LBY=null;
-try{const s=JSON.parse(localStorage.getItem('mb_skin2')||'null');if(Array.isArray(s))SK=s.slice(0,5).map(n=>Math.max(0,n|0));while(SK.length<5)SK.push(0)}catch(e){}
+var SK=[0,0,0,0,0,0],LBY=null;
+try{const s=JSON.parse(localStorage.getItem('mb_skin2')||'null');if(Array.isArray(s))SK=s.slice(0,6).map(n=>Math.max(0,n|0));while(SK.length<6)SK.push(0)}catch(e){}
 DIVE={on:0,ph:0,fb:0,cd:2.4,sp:0};
-function parseSk(s){const a=String(s||'').split(',').map(n=>Math.max(0,parseInt(n)||0));while(a.length<5)a.push(0);return a.slice(0,5)}
+function parseSk(s){const a=String(s||'').split(',').map(n=>Math.max(0,parseInt(n)||0));while(a.length<6)a.push(0);return a.slice(0,6)}
 /* ===================== KARAKTER GLB (boy.glb / girl.glb) + SKIN GLB (folder skin/) ===================== */
-const GLF=[['kid_boy.glb','boy.glb'],['kid_girl.glb','girl.glb']],GL_H=1.55,SKSL=[['rambut','Rambut'],['topi','Topi'],['kacamata','Kacamata'],['baju','Baju'],['punggung','Punggung']];
+const GLF=[['kid_boy.glb','boy.glb'],['kid_girl.glb','girl.glb']],GL_H=1.55,SKSL=[['rambut','Rambut'],['topi','Topi'],['kacamata','Kacamata'],['baju','Baju'],['punggung','Punggung'],['jubah','Jubah']];
 var SKS=SKSL.map(([k,l])=>({k,l,items:[]})),SKD=0;const GLC={};
 function glPrep(gl){const T=THREE,m=gl.scene,sh=QS[QL].sh>0,cap=QL=='hi'?1024:QL=='mid'?768:512;
  m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=sh;o.receiveShadow=false;
@@ -1771,7 +1771,8 @@ function kidPose(u,mv,w,dt){const R=u.kid;u.kamp+=(mv-u.kamp)*Math.min(1,dt*10);
  for(const[an,side,k]of ar){const r=R[an];kq(r,_AX,k*a*Math.sin(ph)*(u.pose?0:1),_q1);kq(r,_AZ,-side*low,_q2);r.o.quaternion.copy(r.rq).multiply(_q1).multiply(_q2)}
  if(R.spine)set('spine',kq(R.spine,_AX,.1*a+.015*Math.sin(now*2),_q1));
  if(R.hips){const r=R.hips;r.o.position.copy(r.rp);r.o.position.y+=.02*a*Math.abs(Math.cos(ph))}}
-function glAnim(u,mv,w){const now=performance.now()/1000,dt=Math.max(0,Math.min(.1,now-(u.glt||now)));u.glt=now;
+function capeSway(u,mv,now){const c=u.cape;if(!c)return;const f=u.pose==1?1.5:u.pose==2?.1:Math.min(1,+mv||0);u.cm=(u.cm||0)+(f-(u.cm||0))*.12;const m=u.cm,w=1.6+5*m,s=Math.sin(now*w),s2=Math.sin(now*w-.8)+.3*Math.sin(now*2.3);c.B.rotation.x=.026+.15*m+(.044+.08*m)*s;c.C.rotation.x=.05+.3*m+(.087+.157*m)*s2}
+function glAnim(u,mv,w){const now=performance.now()/1000,dt=Math.max(0,Math.min(.1,now-(u.glt||now)));u.glt=now;capeSway(u,mv,now);
  if(u.kid){kidPose(u,mv?1:0,w||0,dt);return}
  if(!u.mx||(!u.ac.walk&&!u.ac.idle)){u.gm.position.y=Math.abs(Math.sin(now*9))*.06*mv;return}
  const want=(u.pose==1&&u.ac.fall)||(u.pose==2&&u.ac.chute)||(mv?(u.ac.walk||u.ac.idle):(u.ac.idle||u.ac.walk));if(want&&u.cur!==want){want.reset().play();if(u.cur)u.cur.crossFadeTo(want,.2,false);u.cur=want}
@@ -1779,14 +1780,14 @@ function glAnim(u,mv,w){const now=performance.now()/1000,dt=Math.max(0,Math.min(
 function gBone(model,re){let best=null;model.traverse(o=>{if(o.isBone&&re.test(o.name)&&!/end|top|nub|twist/i.test(o.name)&&(!best||o.name.length<best.name.length))best=o});return best}
 function gSkin(G,it,k){const u=G.userData;if(!u.gmodel)return;gLoad([it.f]).then(gl=>{if(!gl||!u.gmodel||u.gm.parent==null)return;try{
  const model=u.gmodel,sc=cloneSk(gl.scene),chb={};model.traverse(o=>{if(o.isBone)chb[o.name]=o});model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.pose()});model.updateMatrixWorld(true);
- const rebound=[],stat=[];sc.traverse(o=>{if(o.isSkinnedMesh){const nm=o.skeleton.bones.map(b=>b.name);if(nm.every(n=>chb[n])){const s2=new THREE.Skeleton(nm.map(n=>chb[n]),o.skeleton.boneInverses);o.position.set(0,0,0);o.quaternion.set(0,0,0,1);o.scale.set(1,1,1);o.bind(s2,new THREE.Matrix4());rebound.push(o)}}else if(o.isMesh)stat.push(o)});
+ const rebound=[],stat=[];sc.traverse(o=>{if(o.isSkinnedMesh){for(const b of o.skeleton.bones){if(!chb[b.name]&&b.parent&&chb[b.parent.name]){const nb=new THREE.Bone();nb.name=b.name;nb.position.copy(b.position);nb.quaternion.copy(b.quaternion);nb.scale.copy(b.scale);chb[b.parent.name].add(nb);chb[b.name]=nb}}const nm=o.skeleton.bones.map(b=>b.name);if(nm.every(n=>chb[n])){if(chb.Cape_B&&chb.Cape_C)u.cape={B:chb.Cape_B,C:chb.Cape_C};const s2=new THREE.Skeleton(nm.map(n=>chb[n]),o.skeleton.boneInverses);o.position.set(0,0,0);o.quaternion.set(0,0,0,1);o.scale.set(1,1,1);o.bind(s2,new THREE.Matrix4());rebound.push(o)}}else if(o.isMesh)stat.push(o)});
  for(const o of rebound){o.frustumCulled=false;model.add(o)}
  if(stat.length){const holder=new THREE.Group();for(const o of[...sc.children])holder.add(o);model.add(holder);holder.updateMatrixWorld(true);
   const re=it.bone?new RegExp(it.bone,'i'):(k<3?/head/i:/spine2|chest|spine1|spine/i),bone=gBone(model,re)||(k<3?gBone(model,/neck/i):null);
   if(bone){bone.updateMatrixWorld(true);bone.attach(holder)}
   if(it.pos)holder.position.add(new THREE.Vector3(...it.pos));if(it.rot)holder.rotation.set(holder.rotation.x+it.rot[0]*Math.PI/180,holder.rotation.y+it.rot[1]*Math.PI/180,holder.rotation.z+it.rot[2]*Math.PI/180);if(it.scale)holder.scale.multiplyScalar(it.scale)}
  }catch(e){console.warn('skin gagal dipasang',it.f,e)}})}
-function skinDiscover(){if(SKD)return;SKD=1;const done=()=>{if(typeof LBY!=='undefined'&&LBY&&LBY.on){lobbyUIclear();lobbyUI()}};
+function skinDiscover(){if(SKD)return;SKD=1;{const js=SKS.find(s=>s.k=='jubah');if(js&&!js.items.length)for(const[n,f]of[['Superman','jubah_superman.glb'],['Batman','jubah_batman.glb'],['Grim Reaper','jubah_grimreaper.glb'],['Biru','jubah_biru.glb']])js.items.push({n,f:'skin/'+f})}const done=()=>{if(typeof LBY!=='undefined'&&LBY&&LBY.on){lobbyUIclear();lobbyUI()}};
  fetch('skin/skins.json').then(r=>r.ok?r.json():null).catch(()=>null).then(async m=>{const L=m&&(m.skins||m);
   if(Array.isArray(L)&&L.length){for(const e of L){const sl=SKS.find(s=>s.k==e.slot);if(sl&&e.f)sl.items.push({n:e.n||sl.l+' '+(sl.items.length+1),f:e.f.includes('/')?e.f:'skin/'+e.f,pos:e.pos,rot:e.rot,scale:e.scale,bone:e.bone})}done();return}
   await Promise.all(SKS.map(async sl=>{for(let i=1;i<=12;i++){const f='skin/'+sl.k+i+'.glb',gl=await gLoad([f]);if(!gl)break;sl.items.push({n:sl.l+' '+i,f})}}));done()})}
