@@ -13,7 +13,7 @@ button,input{font:inherit;padding:12px 18px;border-radius:10px;border:0}button{b
 <div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span><span id="h4"></span></div><div id="msg"></div>
 <div id="jz"></div><button id="fire" hidden>🔫</button><button id="use" hidden>🩹</button><div id="qm" hidden></div>
 <div id="ov"><h1>🧟 ZOMBIE WORLD</h1><p id="ld">Memuat peta…</p><input id="nm" placeholder="Nama kamu" maxlength="14"><button id="go" disabled>MULAI</button>
-<small>WASD/joystick = jalan · geser/mouse = putar · Spasi/🔫 = tembak · H/🩹 = bandage · dekati lingkaran kuning di bangunan = masuk &amp; jawab soal<br>Fase 1: 20 zombie (0–10 mnt) · Fase 2: +40 (10–20 mnt) · Fase 3: +50 ganas (20–25 mnt). Yang mati paling akhir = juara.</small></div>
+<small>W/S = maju/mundur · A/D = belok · Q/E = geser · joystick HP: atas/bawah jalan, kiri/kanan belok · Spasi/🔫 = tembak · H/🩹 = bandage · dekati lingkaran kuning di bangunan = masuk &amp; jawab soal<br>Fase 1: 20 zombie (0–10 mnt) · Fase 2: +40 (10–20 mnt) · Fase 3: +50 ganas (20–25 mnt). Yang mati paling akhir = juara.</small></div>
 <script>
 const SB=supabase.createClient('https://vbxrhvadrtrpkipfviht.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZieHJodmFkcnRycGtpcGZ2aWh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMTA3NTYsImV4cCI6MjExMDU4Njc1Nn0.yQIOiA-I1CKD1sn2VZW3act-vQW4IrFGaXRX9Eg8kSA'),$=i=>document.getElementById(i),T=THREE,S=400,CELL=2;
 let Q=[{q:'2 + 3 = ?',o:['4','5','6','7'],a:1},{q:'Ibu kota Indonesia (2026)?',o:['Jakarta','Bandung','Surabaya','Medan'],a:0},{q:'Planet terdekat dari Matahari?',o:['Venus','Bumi','Merkurius','Mars'],a:2}];
@@ -47,8 +47,9 @@ new T.GLTFLoader().load('map/zombie_map.glb',g=>{try{const o=g.scene;o.updateMat
 const P={x:0,z:0,y:0,a:0,vy:0},st={life:5,vest:0,helm:0,band:0,ammo:0,wpn:0,score:0,alive:1,t0:0,kills:0,fcd:0,inv:0};
 const WP=[{n:'Tanpa senjata',d:0,r:0},{n:'Pistol',d:2,r:.35},{n:'SMG',d:2,r:.11},{n:'Rifle',d:6,r:.22}];let Z=[],spawned=0,open=0,peers={},ch=null,me='p'+Math.random().toString(36).slice(2,7),name='';
 const K={},ok=(x,z)=>!blk(x,z)&&gi(x,z)>=0;
-function zmesh(h){const g=new T.Group(),m=new T.MeshLambertMaterial({color:h?'#7a1f1f':'#4f7a3a'}),c=new T.MeshLambertMaterial({color:'#2b3a55'}),bx=(w,hh,d,x,y,z,mt)=>{const a=new T.Mesh(new T.BoxGeometry(w,hh,d),mt);a.position.set(x,y,z);g.add(a);return a};
+function zmesh(h){const g=new T.Group(),m=new T.MeshLambertMaterial({color:h==2?'#e0b38a':h?'#7a1f1f':'#4f7a3a'}),c=new T.MeshLambertMaterial({color:h==2?'#2f6fdd':'#2b3a55'}),bx=(w,hh,d,x,y,z,mt)=>{const a=new T.Mesh(new T.BoxGeometry(w,hh,d),mt);a.position.set(x,y,z);g.add(a);return a};
  bx(.6,.7,.35,0,1.25,0,c);bx(.4,.4,.4,0,1.85,0,m);g.arms=[bx(.18,.18,.8,-.4,1.45,.4,m),bx(.18,.18,.8,.4,1.45,.4,m)];g.legs=[bx(.22,.8,.22,-.15,.4,0,c),bx(.22,.8,.22,.15,.4,0,c)];g.scale.setScalar(1.15);return g}
+const PM=zmesh(2),PP={};SC.add(PM);
 function spawn(n,hard){let tries=0;for(let k=0;k<n&&tries<n*60;tries++){const x=8+Math.random()*(NX*CELL-16),z=8+Math.random()*(NZ*CELL-16);if(!ok(x,z)||Math.hypot(x-P.x,z-P.z)<45)continue;k++;const m=zmesh(hard);m.position.set(x,gh(x,z),z);SC.add(m);Z.push({m,x,z,hp:hard?14:8,hard,sp:(hard?4.6:2.3)+Math.random()*.6,ph:Math.random()*6,cd:0})}}
 const msg=(t,ms)=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',ms||3500)};
 function hurt(){if(performance.now()<st.inv)return;st.inv=performance.now()+900;if(st.vest>0)st.vest--;else if(st.helm>0)st.helm--;else{st.life--;msg('🧟 Digigit! Sisa darah: '+st.life+'/5')}if(st.life<=0)die()}
@@ -78,13 +79,15 @@ $('go').onclick=()=>{name=$('nm').value.trim()||'Survivor';$('ov').hidden=true;l
 /* ---- loop ---- */
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(!G)return;const el=(performance.now()-st.t0)/1000;
  if(spawned==1&&el>=600){spawned=2;spawn(40,0);msg('🧟 FASE 2: 40 zombie baru datang!',6000)}if(spawned==2&&el>=1200){spawned=3;spawn(50,1);msg('🧟🧟 FASE 3: 50 zombie GANAS!',7000)}
- if(st.alive&&!open){const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+jy,s=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+jx;P.a+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;if(f||s){const sp=(K.ShiftLeft?8:5.5)*dt,dx=Math.sin(P.a)*f-Math.cos(P.a)*s,dz=Math.cos(P.a)*f+Math.sin(P.a)*s,L=Math.hypot(dx,dz)||1,nx=P.x+dx/L*sp,nz=P.z+dz/L*sp;if(ok(nx,nz)&&Math.abs(gh(nx,nz)-P.y)<1.6){P.x=nx;P.z=nz}else if(ok(nx,P.z)){P.x=nx}else if(ok(P.x,nz))P.z=nz}
+ if(st.alive&&!open){const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+jy,s=(K.KeyE?1:0)-(K.KeyQ?1:0);P.a+=((K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0)-jx)*2.2*dt;if(f||s||0){const sp=(K.ShiftLeft?8:5.5)*dt,dx=Math.sin(P.a)*f-Math.cos(P.a)*s,dz=Math.cos(P.a)*f+Math.sin(P.a)*s,L=Math.hypot(dx,dz)||1,nx=P.x+dx/L*sp,nz=P.z+dz/L*sp;if(ok(nx,nz)&&Math.abs(gh(nx,nz)-P.y)<1.6){P.x=nx;P.z=nz}else if(ok(nx,P.z)){P.x=nx}else if(ok(P.x,nz))P.z=nz}
   P.y+=(gh(P.x,P.z)-P.y)*Math.min(1,dt*14);for(const b of B)if(!b.done&&Math.hypot(b.x-P.x,b.z-P.z)<2.6){ask(b);break}}
  for(const z of Z){const dx=P.x-z.x,dz=P.z-z.z,d=Math.hypot(dx,dz);let tx=P.x,tz=P.z,td=d,tg=st.alive;for(const p of Object.values(peers))if(p.al&&performance.now()-p.seen<4000){const e=Math.hypot(p.x-z.x,p.z-z.z);if(!tg||e<td){td=e;tx=p.x;tz=p.z;tg=1}}
   const rng=z.hard?1e9:(spawned>=2?140:200);if(tg&&td<rng&&td>1.1){const a=Math.atan2(tx-z.x,tz-z.z),nx=z.x+Math.sin(a)*z.sp*dt,nz=z.z+Math.cos(a)*z.sp*dt;if(ok(nx,nz)){z.x=nx;z.z=nz}else{const a2=a+(z.ph>3?1.4:-1.4),mx2=z.x+Math.sin(a2)*z.sp*dt,mz2=z.z+Math.cos(a2)*z.sp*dt;if(ok(mx2,mz2)){z.x=mx2;z.z=mz2}}z.m.rotation.y=a}
   z.ph+=dt*z.sp*3;z.m.position.set(z.x,gh(z.x,z.z),z.z);z.m.legs[0].rotation.x=Math.sin(z.ph)*.6;z.m.legs[1].rotation.x=-Math.sin(z.ph)*.6;z.m.arms.forEach(a=>a.rotation.x=-1.4+Math.sin(z.ph)*.2);
   z.cd-=dt;if(st.alive&&d<1.4&&z.cd<=0){z.cd=1;hurt()}}
- const dead=!st.alive,ca=P.a;CM.position.set(P.x-Math.sin(ca)*5,P.y+3.2,P.z-Math.cos(ca)*5);CM.lookAt(P.x+Math.sin(ca)*4,P.y+1.4,P.z+Math.cos(ca)*4);
+ const dead=!st.alive,ca=P.a,mvd=Math.hypot(P.x-PM.position.x,P.z-PM.position.z)>.02;PM.position.set(P.x,P.y,P.z);PM.rotation.y=ca;PM.rotation.x=dead?-1.45:0;PM.ph=(PM.ph||0)+(mvd?dt*9:0);PM.legs[0].rotation.x=mvd?Math.sin(PM.ph)*.7:0;PM.legs[1].rotation.x=mvd?-Math.sin(PM.ph)*.7:0;PM.arms.forEach(a=>a.rotation.x=-1.3);
+ for(const id in peers){const p=peers[id],fr=performance.now()-p.seen<8000;let m=PP[id];if(!m){m=PP[id]=zmesh(2);m.position.set(p.x,gh(p.x,p.z),p.z);SC.add(m)}m.visible=fr;const ox=m.position.x,oz=m.position.z;m.position.x+=(p.x-ox)*.2;m.position.z+=(p.z-oz)*.2;m.position.y=gh(m.position.x,m.position.z);if(Math.hypot(p.x-ox,p.z-oz)>.1)m.rotation.y=Math.atan2(p.x-ox,p.z-oz);m.rotation.x=p.al?0:-1.45}
+CM.position.set(P.x-Math.sin(ca)*6,P.y+3.8,P.z-Math.cos(ca)*6);CM.lookAt(P.x+Math.sin(ca)*4,P.y+1.4,P.z+Math.cos(ca)*4);
  if(!dead||1){}B.forEach(b=>{if(b.m.visible)b.m.rotation.y+=dt});
  const pa=Object.values(peers).filter(p=>p.al&&performance.now()-p.seen<8000).length+(st.alive?1:0),w=WP[st.wpn];
  $('h1').textContent='❤️'.repeat(Math.max(0,st.life))+'🖤'.repeat(5-Math.max(0,st.life));$('h2').textContent='🪖'+st.helm+' 🦺'+st.vest+' 🩹'+st.band;$('h3').textContent='🔫 '+w.n+' · 🔸'+st.ammo+' · ⭐'+st.score;
