@@ -1943,30 +1943,39 @@ function kbSway(sh){const pf=THREE.Material.prototype.onBeforeCompile;try{pf.cal
 const kbNm=o=>[o.name,o.parent&&o.parent.name,o.parent&&o.parent.parent&&o.parent.parent.name,o.material&&o.material.name].join(' ');
 function kbBuild(gl,file){
  const T=THREE,C=KB_CELL,root=new T.Group(),sc0=gl.scene;sc0.updateMatrixWorld(true);
- const bb=new T.Box3().setFromObject(sc0),sz=bb.getSize(new T.Vector3()),ct=bb.getCenter(new T.Vector3());
+ const isIsl=o=>/island|cliff/i.test(kbNm(o)),isTer=o=>/terrain/i.test(kbNm(o)),isMk=o=>/spot|kelapa/i.test(kbNm(o)),bb=new T.Box3();let hasT=false;
+ sc0.traverse(o=>{if(o.isMesh&&o.geometry&&isTer(o)){bb.expandByObject(o);hasT=true}});
+ if(!hasT)sc0.traverse(o=>{if(o.isMesh&&o.geometry&&!isIsl(o))bb.expandByObject(o)});
+ if(bb.isEmpty())bb.setFromObject(sc0);
+ const sz=bb.getSize(new T.Vector3()),ct=bb.getCenter(new T.Vector3());
  let s=window.KBMAP_SCALE;if(!(s>0)){const m=Math.max(sz.x,sz.z);s=(m>=90&&m<=200)?1:(W-24)/m}
  const X0=new T.Matrix4().makeTranslation(W/2-ct.x*s,0,W/2-ct.z*s).multiply(new T.Matrix4().makeScale(s,s,s)),ents=[];
- sc0.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||o.visible===false)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.applyMatrix4(X0);if(!g.attributes.normal)g.computeVertexNormals();ents.push({o,g,name:o.name||''})});
+ sc0.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||o.visible===false)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.applyMatrix4(X0);if(!g.attributes.normal)g.computeVertexNormals();ents.push({o,g,name:o.name||'',isl:isIsl(o),ter:isTer(o),mk:isMk(o)})});
  if(!ents.length)throw new Error('GLB tidak berisi mesh');
- const tri=cb=>{for(const e of ents){const p=e.g.attributes.position.array,ix=e.g.index?e.g.index.array:null,n=ix?ix.length:p.length/3;for(let i=0;i<n;i+=3){const a=(ix?ix[i]:i)*3,b=(ix?ix[i+1]:i+1)*3,c=(ix?ix[i+2]:i+2)*3;cb(p[a],p[a+1],p[a+2],p[b],p[b+1],p[b+2],p[c],p[c+1],p[c+2],e)}}};
+ const tri=(cb,L)=>{for(const e of(L||ents)){const p=e.g.attributes.position.array,ix=e.g.index?e.g.index.array:null,n=ix?ix.length:p.length/3;for(let i=0;i<n;i+=3){const a=(ix?ix[i]:i)*3,b=(ix?ix[i+1]:i+1)*3,c=(ix?ix[i+2]:i+2)*3;cb(p[a],p[a+1],p[a+2],p[b],p[b+1],p[b+2],p[c],p[c+1],p[c+2],e)}}};
+ const TE=ents.filter(e=>e.ter),FE=TE.length?TE:ents.filter(e=>!e.isl&&!e.mk),BE=ents.filter(e=>!e.isl&&!e.mk);
  /* 1) tinggi "tanah" = permukaan datar terluas → jadikan y=0 */
  const hist=new Map();
- tri((ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9||Math.abs(ny)/nl<.7)return;const k=Math.round((ay+by+cy)/3/.25);hist.set(k,(hist.get(k)||0)+nl/2)});
+ tri((ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9||ny/nl<.7)return;const k=Math.round((ay+by+cy)/3/.25);hist.set(k,(hist.get(k)||0)+nl/2)},FE);
  let bk=0,bv=-1;hist.forEach((v,k)=>{if(v>bv){bv=v;bk=k}});const baseY=bk*.25;for(const e of ents)e.g.translate(0,-baseY,0);
  /* 2) heightfield lantai: lapisan menghadap atas paling bawah tiap sel (kanopi pohon / atap tidak dianggap tanah) */
  const N=Math.ceil(W/C),fl=new Float32Array(N*N).fill(1e9),bl=new Uint8Array(N*N);
- tri((ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9||Math.abs(ny)/nl<.45)return;
+ tri((ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9||ny/nl<.45)return;
   const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz),i0=Math.max(0,Math.floor(Math.min(ax,bx,cx)/C)),i1=Math.min(N-1,Math.floor(Math.max(ax,bx,cx)/C)),j0=Math.max(0,Math.floor(Math.min(az,bz,cz)/C)),j1=Math.min(N-1,Math.floor(Math.max(az,bz,cz)/C));let any=false;
   if(Math.abs(d)>1e-12)for(let j=j0;j<=j1;j++){const pz=(j+.5)*C;for(let i=i0;i<=i1;i++){const px=(i+.5)*C,l1=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d,l2=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d,l3=1-l1-l2;if(l1<-1e-6||l2<-1e-6||l3<-1e-6)continue;const y=l1*ay+l2*by+l3*cy,k=j*N+i;any=true;if(y<fl[k])fl[k]=y}}
-  if(!any){const i=Math.floor((ax+bx+cx)/3/C),j=Math.floor((az+bz+cz)/3/C);if(i>=0&&j>=0&&i<N&&j<N){const k=j*N+i,y=(ay+by+cy)/3;if(y<fl[k])fl[k]=y}}});
+  if(!any){const i=Math.floor((ax+bx+cx)/3/C),j=Math.floor((az+bz+cz)/3/C);if(i>=0&&j>=0&&i<N&&j<N){const k=j*N+i,y=(ay+by+cy)/3;if(y<fl[k])fl[k]=y}}},FE);
  for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const k=j*N+i;if(fl[k]>1e8){let a=0,c=0;for(const q of[k-1,k+1,k-N,k+N])if(fl[q]<1e8){a+=fl[q];c++}if(c>=3)fl[k]=a/c}}
  /* 3) penghalang: permukaan apa pun yang berada 0.55–1.9 m di atas lantai (tembok, batang pohon, nisan, pagar) */
  tri((ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9)return;
   if(Math.abs(ny)/nl>.93&&Math.max(ay,by,cy)-Math.min(ay,by,cy)<.3)return;
   const L=Math.max(Math.hypot(ux,uy,uz),Math.hypot(vx,vy,vz),Math.hypot(cx-bx,cy-by,cz-bz)),n=Math.max(1,Math.min(400,Math.ceil(L/.3)));
-  for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const l2=i/n,l3=j/n,l1=1-l2-l3,px=l1*ax+l2*bx+l3*cx,pz=l1*az+l2*bz+l3*cz,ii=Math.floor(px/C),jj=Math.floor(pz/C);if(ii<0||jj<0||ii>=N||jj>=N)continue;const k=jj*N+ii,f=fl[k];if(f>1e8)continue;const rel=l1*ay+l2*by+l3*cy-f;if(rel>.55&&rel<1.9)bl[k]=1}});
+  for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const l2=i/n,l3=j/n,l1=1-l2-l3,px=l1*ax+l2*bx+l3*cx,pz=l1*az+l2*bz+l3*cz,ii=Math.floor(px/C),jj=Math.floor(pz/C);if(ii<0||jj<0||ii>=N||jj>=N)continue;const k=jj*N+ii,f=fl[k];if(f>1e8)continue;const rel=l1*ay+l2*by+l3*cy-f;if(rel>.55&&rel<1.9)bl[k]=1}},BE);
  for(let k=0;k<N*N;k++)if(fl[k]>1e8)bl[k]=2;
  const K={N,fl,bl,s,file,root,note:''};KBG=K;
+ /* penanda dari GLB: spawn, flag, spot_NN, kelapa_N → dipakai genMapK agar logika game sama dengan peta */
+ {const MK={spots:[],kel:[]},mkp=o=>{const v=new T.Vector3();o.getWorldPosition(v);v.applyMatrix4(X0);return[v.x,v.z]};
+  sc0.traverse(o=>{const n=o.name||'';let m;if(n=='spawn')MK.spawn=mkp(o);else if(n=='flag')MK.flag=mkp(o);else if((m=/^spot_(\d+)$/.exec(n)))MK.spots.push([+m[1],...mkp(o)]);else if((m=/^kelapa_(\d+)$/.exec(n)))MK.kel.push([+m[1],...mkp(o)])});
+  MK.spots.sort((a,b)=>a[0]-b[0]);MK.kel.sort((a,b)=>a[0]-b[0]);K.mk=MK}
  /* 4) pohon beranimasi (shader) */
  let nTree=0;const anyName=ents.some(e=>KB_TREE_RE.test(kbNm(e.o))),gcol=(r,g,b)=>g>r*1.08&&g>b*1.12&&g>.1;
  for(const e of ents){const g=e.g,pos=g.attributes.position,col=g.attributes.color,n=pos.count,mt=e.o.material;e.mat=mt;let sw=false;const nm=kbNm(e.o);
@@ -1978,18 +1987,21 @@ function kbBuild(gl,file){
  /* 5) material: tekstur dipakai apa adanya (game ini tanpa sRGB output), logam diredam karena tanpa env-map */
  const seen=new Set();for(const e of ents){const m=e.mat;if(!m||seen.has(m))continue;seen.add(m);for(const k of['map','emissiveMap']){const t=m[k];if(t&&t.encoding!==T.LinearEncoding){t.encoding=T.LinearEncoding;t.needsUpdate=true}}
   if(m.metalness>.2)m.metalness=.2;if(m.isMeshStandardMaterial&&m.roughness<.5)m.roughness=.5;if(m.transparent&&(m.map||m.alphaMap)){m.alphaTest=Math.max(m.alphaTest||0,.45);m.transparent=false;m.depthWrite=true;m.side=T.DoubleSide}m.needsUpdate=true}
- for(const e of ents){e.g.computeBoundingSphere();const m=new T.Mesh(e.g,e.mat);m.name=e.name;const z=new T.Box3().setFromBufferAttribute(e.g.attributes.position).getSize(new T.Vector3()),big=z.x>W*.6&&z.z>W*.6&&z.y<4;m.receiveShadow=true;m.castShadow=!big;root.add(m)}
+ for(const e of ents){if(e.mk)continue;e.g.computeBoundingSphere();const m=new T.Mesh(e.g,e.mat);m.name=e.name;const z=new T.Box3().setFromBufferAttribute(e.g.attributes.position).getSize(new T.Vector3()),big=z.x>W*.6&&z.z>W*.6&&z.y<4;m.receiveShadow=true;m.castShadow=!big;root.add(m)}
  const names=[...new Set(ents.map(e=>e.name||'(tanpa nama)'))].slice(0,80);
  K.note='🪦 Peta '+file.split('/').pop()+' dimuat · skala ×'+s.toFixed(2)+' · '+ents.length+' mesh · '+(nTree?nTree+' mesh pohon bergoyang':'pohon belum terdeteksi (lihat console)');
  console.log('[kuburan] '+K.note,{ukuran_asli:sz,pusat:ct,tinggi_tanah_asli:baseY,mesh:names});return K}
 function kbAdd(){const k=KBG;if(!k)return;SC.add(k.root);if(k.note)setTimeout(()=>{try{toast(k.note,7000)}catch(e){}},1500)}
 /* ---- isi dunia (pengganti genMap bawaan untuk peta GLB): spot soal, pohon kelapa+burung hantu, pusat, spawn ---- */
 function genMapK(){const R2=rng(53);HL=[];RIVER=null;CAVE=null;WT=[];GT=[];OB=[];SP=[];
- const sp=kbFindSpot(16,16,3.5,.7);SPW=[sp[0],sp[1]];P.x=SPW[0];P.y=SPW[1];
- const c=kbFindSpot(W/2,W/2,9,.9);GC=[c[0],c[1],9];OB.push({x:GC[0]+4.5,y:GC[1]+4.5,k:'flag',r:.7});
+ const MK=KBG.mk||{},near=(q,r,f)=>kbFree(q[0],q[1],r)?[q[0],q[1]]:kbFindSpot(q[0],q[1],r,f);
+ const sp=MK.spawn?near(MK.spawn,2,.8):kbFindSpot(16,16,3.5,.7);SPW=[sp[0],sp[1]];P.x=SPW[0];P.y=SPW[1];
+ const c=MK.flag?[MK.flag[0]-4.5,MK.flag[1]-4.5]:kbFindSpot(W/2,W/2,9,.9);GC=[c[0],c[1],9];OB.push({x:GC[0]+4.5,y:GC[1]+4.5,k:'flag',r:.7});
  const ang=Math.atan2(SPW[0]-GC[0],SPW[1]-GC[1]);for(const t of[-4.6,-2.3,0,2.3,4.6])OB.push({x:GC[0]+t*Math.cos(ang),y:GC[1]-t*Math.sin(ang),k:'post',r:1.5});
- const C=[];for(let n=0;n<5000&&C.length<700;n++){const x=4+R2()*(W-8),y=4+R2()*(W-8);if(free(x,y,1.3)&&Math.hypot(x-SPW[0],y-SPW[1])>8)C.push({x,y})}
+ if(MK.spots&&MK.spots.length)MK.spots.forEach(q=>{const p=near([q[1],q[2]],1.3,.9);SP.push({i:SP.length,x:p[0],y:p[1],k:'spot'})});
+ const C=[];if(!SP.length)for(let n=0;n<5000&&C.length<700;n++){const x=4+R2()*(W-8),y=4+R2()*(W-8);if(free(x,y,1.3)&&Math.hypot(x-SPW[0],y-SPW[1])>8)C.push({x,y})}
  if(C.length){const ord=[C.splice(R2()*C.length|0,1)[0]];while(ord.length<30&&C.length){let bi=0,bd=-1;for(let i=0;i<C.length;i++){let d=1e9;for(const p of ord)d=Math.min(d,Math.hypot(p.x-C[i].x,p.y-C[i].y));if(d>bd){bd=d;bi=i}}ord.push(C.splice(bi,1)[0])}ord.forEach(q=>SP.push({i:SP.length,x:q.x,y:q.y,k:'spot'}))}
+ if(MK.kel&&MK.kel.length)MK.kel.slice(0,8).forEach(q=>{const p=near([q[1],q[2]],2,.9);OB.push({x:p[0],y:p[1],k:'kelapa',i:KC().length,s:1.5,r:.4,owl:KC().length%2==1})});
  const R3=rng(77);for(let n=0;n<30000&&KC().length<8;n++){const x=3+R3()*(W-6),y=3+R3()*(W-6),gap=n<15000?20:12;if(free(x,y,2)&&SP.every(p=>Math.hypot(p.x-x,p.y-y)>3)&&KC().every(o=>Math.hypot(o.x-x,o.y-y)>gap)&&OB.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+1.6))OB.push({x,y,k:'kelapa',i:KC().length,s:1.5,r:.4,owl:KC().length%2==1})}
  KN=KC().length}
 function kbPreload(){if(KBPROM)return KBPROM;KBPROM=new Promise(res=>{if(!THREE.GLTFLoader){KBERR='GLTFLoader tidak termuat';res(null);return}
