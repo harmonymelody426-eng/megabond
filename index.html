@@ -2342,10 +2342,14 @@ function zRoar(){try{if(muted||!ZS.alive||MAPID!='zombie')return;const n=perform
  ZRN=n+len*1000+1000+(1-q)*4000+Math.random()*1000;zPlay('roar',.3+.7*q)}catch(e){}}
 window.tesZombie=k=>{zUnlock();zPlay(k||'shot')};
 /* tombol G: balik arah moncong senjata bila model GLB terbalik */
-window.ZGUN_FLIP=false; /* arah bawaan laras; ganti true bila semua senjata terbalik */
-{const _gl=gunLoad,zf=()=>{try{return JSON.parse(localStorage.getItem('zgf2')||'{}')}catch(e){return{}}};
+window.ZGUN_FLIP=true; /* arah bawaan laras; ganti true bila semua senjata terbalik */
+{const _gl=gunLoad,zf=()=>{try{return JSON.parse(localStorage.getItem('zgf3')||'{}')}catch(e){return{}}};
 window.gunLoad=function(i){return _gl(i).then(inf=>{if(inf&&zf()[i])inf.flip=!inf.flip;return inf})};
-addEventListener('keydown',e=>{if(e.code!='KeyG'||MAPID!='zombie'||mode!='s'||e.repeat)return;const i=ZS.wpn;if(!i||!GUNL[i])return;GUNL[i].flip=!GUNL[i].flip;const v=zf();v[i]=v[i]?0:1;try{localStorage.setItem('zgf2',JSON.stringify(v))}catch(x){}const r=me&&me.userData.zgun;if(r)r.cur=-1;toast('🔁 Moncong '+ZW[i].n+' dibalik (tersimpan)',1800)})}
+const flipNow=()=>{if(MAPID!='zombie'||mode!='s')return;const i=ZS.wpn;if(!i)return;if(!GUNL[i]){toast('⚠️ Model senjata '+ZW[i].n+' belum termuat',2500);return}GUNL[i].flip=!GUNL[i].flip;const v=zf();v[i]=v[i]?0:1;try{localStorage.setItem('zgf3',JSON.stringify(v))}catch(x){}const r=me&&me.userData.zgun;if(r)r.cur=-1;toast('🔁 Moncong '+ZW[i].n+' dibalik (tersimpan)',1800)};
+addEventListener('keydown',e=>{if(e.code=='KeyG'&&!e.repeat)flipNow()});
+const bt=document.createElement('button');bt.id='zflip';bt.type='button';bt.textContent='🔁 Balik senjata';bt.style.cssText='position:fixed;left:10px;top:56px;z-index:50;display:none;padding:8px 14px;border:0;border-radius:18px;background:#ffb52e;color:#222;font-weight:700;cursor:pointer';
+bt.onpointerdown=e=>e.stopPropagation();bt.onclick=e=>{e.stopPropagation();bt.blur();flipNow()};document.body.appendChild(bt);
+setInterval(()=>{bt.style.display=MAPID=='zombie'&&mode=='s'&&ZS.alive&&ZS.wpn?'block':'none'},400)}
 
 /* ===== Senjata 3: models/weapon2.glb — upgrade M4 untuk siswa skor di atas 100 ===== */
 GUN_FILES.push(['models/weapon2.glb','weapon/weapon2.glb','weapons/weapon2.glb','weapon2.glb']);GLEN.push(1.0);
