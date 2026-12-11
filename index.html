@@ -333,6 +333,7 @@ room = {
     pch.on('broadcast', { event: 'pred' }, ({ payload }) => { if (window.onPred) window.onPred(payload); });
     pch.on('broadcast', { event: 'chat' }, ({ payload }) => { if (window.onChat) window.onChat(payload); });
     pch.on('broadcast', { event: 'guru' }, ({ payload }) => { if (window.onGuru) window.onGuru(payload); });
+    pch.on('broadcast', { event: 'zs' }, ({ payload }) => { if (window.onZs) window.onZs(payload); });
     pch.on('broadcast', { event: 'cfg' }, ({ payload }) => { if (window.onCfg) window.onCfg(payload); });
     pch.subscribe((status, error) => {
       roomStatus = status;
@@ -343,6 +344,7 @@ room = {
     });
     setInterval(emitPeers, 500);
   },
+  zs: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'zs', payload: pl }).catch(() => {}); },
   pred: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'pred', payload: pl }).catch(() => {}); },
   chat: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'chat', payload: pl }).catch(() => {}); },
   cfg: (pl) => { if (pch && presenceReady) pch.send({ type: 'broadcast', event: 'cfg', payload: pl }).catch(() => {}); },
@@ -1086,7 +1088,7 @@ function chatTick(){
 function becomeHunter(){if(MAPID=='zombie')return;hunter=1;toast('🔥 MODE BEAST aktif! Semua soal selesai & skormu tertinggi — kejar & tangkap semua pemain lain!',7000);sendP()}
 function getCaught(by){caught=1;open=true;K={};cl=null;dg=null;if(window.jreset)jreset();$('#qm').hidden=true;toast('🔒 Kamu tertangkap oleh '+by+'! Tunggu pemain lain…',5000);sendP()}
 function hunterTick(){
- if(gameOver||mode!='s')return;
+ if(gameOver||mode!='s'||MAPID=='zombie')return;
  const now=performance.now();
  if(!hunter&&!caught&&allFound()){let mx=-1;for(const p of peers){const q=p.presence;if(q&&q.s>mx)mx=q.s}if(sc>0&&sc>=mx)becomeHunter()}
  if(!hunter&&!caught){for(const p of peers){const q=p.presence;if(q&&q.h&&Math.hypot(q.x-P.x,q.y-P.y)<1.3&&Math.abs((+q.z||0)-Pz)<1.5){getCaught(q.n||'Beast');break}}}
@@ -1135,11 +1137,12 @@ function fsOn(){const e=document.documentElement;if(e.requestFullscreen)e.reques
 $('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):fsOn()};
 function sendP(){
  if(mode!='s')return;
- const now=performance.now(),LB_=LBY&&LBY.on,x=+(LB_?LBY.px:P.x).toFixed(2),y=+(LB_?LBY.pz:P.y).toFixed(2),a=+(LB_?LBY.f:P.f).toFixed(2),z=+(LB_?0:Pz).toFixed(2),k=[x,y,a,z,nm,av,sc,cc,wc,hunter,caught,performance.now()<inv?1:0,cl?1:0,LBY&&LBY.on?1:0,LBY&&LBY.lj?1:0,String(SK),DIVE.on?DIVE.ph:0].join('|');
+ const now=performance.now(),LB_=LBY&&LBY.on,x=+(LB_?LBY.px:P.x).toFixed(2),y=+(LB_?LBY.pz:P.y).toFixed(2),a=+(LB_?LBY.f:P.f).toFixed(2),z=+(LB_?0:Pz).toFixed(2),k=[x,y,a,z,nm,av,sc,cc,wc,hunter,caught,performance.now()<inv?1:0,cl?1:0,LBY&&LBY.on?1:0,LBY&&LBY.lj?1:0,String(SK),DIVE.on?DIVE.ph:0,window.zPK?zPK():''].join('|');
+ if(window.zGapMs&&now-lastPosT<zGapMs())return;
  if(k===lastPos&&now-lastPosT<2500)return;
  if(k!==lastPos&&now-lastPosT<QS[QL].pi)return;
  lastPos=k;lastPosT=now;
- room.pos({id:myPeerId,t:'s',n:nm,v:av,x,y,a,z,s:sc,c:cc,wg:wc,h:hunter?1:0,cg:caught?1:0,im:performance.now()<inv?1:0,ct:cl?1:0,at:cc?+(sT/cc).toFixed(1):0,m:MAPID,za:(window.ZS&&!ZS.alive)?0:1,zl:window.ZS?ZS.life:5,lb:(LBY&&LBY.on)?1:0,lj:(LBY&&LBY.lj)?1:0,sk:String(SK),dv:DIVE.on?DIVE.ph:0});
+ room.pos({...(window.zPX?zPX():null),id:myPeerId,t:'s',n:nm,v:av,x,y,a,z,s:sc,c:cc,wg:wc,h:hunter?1:0,cg:caught?1:0,im:performance.now()<inv?1:0,ct:cl?1:0,at:cc?+(sT/cc).toFixed(1):0,m:MAPID,za:(window.ZS&&!ZS.alive)?0:1,zl:window.ZS?ZS.life:5,lb:(LBY&&LBY.on)?1:0,lj:(LBY&&LBY.lj)?1:0,sk:String(SK),dv:DIVE.on?DIVE.ph:0});
 }
 const km={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'sl',ArrowRight:'r',KeyD:'sr'};
 function jump(){if(LBY&&LBY.on)return;if(DIVE.on){diveOpen();return}if(mode!='s'||open||cl||caught||gameOver||fell||wingT>0)return;if(Pz<=gh(P.x,P.y)+.06)vy=7.5}
@@ -2188,7 +2191,7 @@ function zSky(){const u=SC.userData;if(u.dome)u.dome.visible=false;if(u.clouds)u
 /* ---- zombie ---- */
 function zMesh(hard){const gg=zgMake(hard);if(gg)return gg;const T=THREE,g=new T.Group(),sk=new T.MeshLambertMaterial({color:hard?'#8a2222':'#5b8a43'}),cl=new T.MeshLambertMaterial({color:hard?'#2a1a1a':'#3a4660'}),bx=(w,hh,d,x,y,z,mt)=>{const a=new T.Mesh(new T.BoxGeometry(w,hh,d),mt);a.position.set(x,y,z);g.add(a);return a};
  bx(.5,.6,.3,0,1.05,0,cl);bx(.34,.34,.34,0,1.5,0,sk);g.arms=[bx(.14,.14,.7,-.33,1.2,.35,sk),bx(.14,.14,.7,.33,1.2,.35,sk)];g.legs=[bx(.18,.7,.18,-.12,.35,0,cl),bx(.18,.7,.18,.12,.35,0,cl)];return g}
-function zSpawn(n,hard,seed){const q=rng(seed);let k=0,t=0;while(k<n&&t++<n*120){const x=6+q()*(W-12),y=6+q()*(W-12);if(!aOK(x,y,.5,0,0)||Math.hypot(x-P.x,y-P.y)<22)continue;k++;const m=zMesh(hard);m.position.set(x,0,y);SC.add(m);ZS.Z.push({m,x,y,hp:hard?14:8,hard,sp:(hard?4.9:2.3)+q()*.6,ph:q()*6,cd:0,ev:0,sd:1,fl:0,z:0})}}
+function zSpawn(n,hard,seed){const q=rng(seed);let k=0,t=0;while(k<n&&t++<n*120){const x=6+q()*(W-12),y=6+q()*(W-12);if(!aOK(x,y,.5,0,0)||Math.hypot(x-P.x,y-P.y)<22)continue;k++;const m=zMesh(hard);m.position.set(x,0,y);SC.add(m);ZS.Z.push({id:seed*1000+k,m,x,y,hp:hard?14:8,hard,sp:(hard?4.9:2.3)+q()*.6,ph:q()*6,cd:0,ev:0,sd:1,fl:0,z:0})}}
 function zReset(){for(const z of ZS.Z)SC.remove(z.m);zBubClear();Object.assign(ZS,{own:{1:0,2:0},life:5,vest:0,helm:0,band:0,ammo:0,wpn:0,kills:0,alive:1,t0:0,wave:0,Z:[],end:0,sc:SC,prev:sc,fire:0,fm:0,tg:null,fT:0})}
 function zHurt(){const n=performance.now();if(n<ZS.inv||!ZS.alive)return;ZS.inv=n+900;if(ZS.vest>0)ZS.vest--;else if(ZS.helm>0)ZS.helm--;else{ZS.life--;toast('🧟 Digigit! Darah tersisa '+ZS.life+'/5',1800)}
  if(ZS.life<=0){ZS.alive=0;caught=1;open=true;K={};cl=null;dg=null;if(window.jreset)jreset();$('#qm').hidden=true;toast('☠️ Kamu mati! Lihat siapa yang bertahan terakhir…',8000)}sendP()}
@@ -2226,8 +2229,8 @@ function zLead(z,sp){const dx=z.x-P.x,dy=z.y-P.y,vx=z.vx||0,vy=z.vy||0,a=vx*vx+v
  if(!(t>0)||t>1.5)t=Math.min(1.5,Math.sqrt(c)/sp);return[z.x+vx*t,z.y+vy*t]}
 function zPop(x,h,y,n,r,col){zBubInit();col=col||(ZW[ZS.wpn]&&ZW[ZS.wpn].col)||'#ff8a1a';const mt=zOrbMat(col).glow;for(let i=0;i<n&&ZBB.length<220;i++){const m=new THREE.Sprite(mt),a=Math.random()*6.283,sp=1.5+Math.random()*3.5,rr=r*(.25+Math.random()*.4);m.position.set(x,h,y);m.scale.set(rr*6,rr*6,1);m.renderOrder=6;SC.add(m);
   ZBB.push({k:1,m,x,y,h,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vh:(Math.random()*2-.6)*sp*.7+1,l:0,mx:.35+Math.random()*.3,r:rr})}}
-function zHit(z,b){z.hp-=b.dmg;z.fl=.15;z.ev=0;const l=Math.hypot(b.vx,b.vy)||1,kx=z.x+b.vx/l*.3,ky=z.y+b.vy/l*.3;if(aOK(kx,ky,.45,0,0)){z.x=kx;z.y=ky}
- if(z.hp<=0){SC.remove(z.m);const i=ZS.Z.indexOf(z);if(i>=0)ZS.Z.splice(i,1);ZS.kills++;zSfx('death');zPop(z.x,z.z+1,z.y,16,.45,b.col)}}
+function zHit(z,b){z.fl=.15;z.ev=0;if(!ZNET.host){ZNET.d[z.id]=Math.round(((ZNET.d[z.id]||0)+b.dmg)*10)/10;ZNET.dv++;return}
+ const l=Math.hypot(b.vx,b.vy)||1,kx=z.x+b.vx/l*.3,ky=z.y+b.vy/l*.3;if(aOK(kx,ky,.45,0,0)){z.x=kx;z.y=ky}zDamage(z,b.dmg,myPeerId)}
 function zShoot(){const w=ZW[ZS.wpn],n=performance.now();if(!ZS.alive||open||n<ZS.fcd)return;
  if(!w.d||ZS.ammo<=0){if(n>ZS.nt){ZS.nt=n+2500;toast(!w.d?'🔫 Belum punya senjata! Masuk gedung/mobil & jawab soal':'🔸 Peluru habis! Jawab soal lagi untuk dapat 50 peluru',2500)}return}
  ZS.fcd=n+w.r*1000;ZS.ammo--;zSfx('shot');zBubInit();const sp=ZBS[ZS.wpn],mh=Pz+1.15,z=ZS.tg;let dx=Math.cos(P.a),dy=Math.sin(P.a),dh=0;
@@ -2243,20 +2246,21 @@ function zBubTick(dt){if(!ZBB.length)return;const tm=performance.now()/1000;
   const mx=b.vx*dt,my=b.vy*dt,mh=b.vh*dt,sl=mx*mx+my*my||1e-9;let ht=2,hz=null;
   for(const z of ZS.Z){const t=Math.max(0,Math.min(1,((z.x-b.x)*mx+(z.y-b.y)*my)/sl)),cx=b.x+mx*t,cy=b.y+my*t;if(Math.hypot(z.x-cx,z.y-cy)<.8){const zg=z.z,bh=b.h+mh*t;if(bh>zg-.2&&bh<zg+2.1&&t<ht){ht=t;hz=z}}}
   let wt=2;const st=Math.max(1,Math.ceil(Math.hypot(mx,my)/.4));for(let s=1;s<=st;s++){const t=s/st;if(zObs(b.x+mx*t,b.y+my*t,b.h+mh*t)){wt=t;break}}
-  if(hz&&ht<=wt){const ex=b.x+mx*ht,ey=b.y+my*ht,eh=b.h+mh*ht;zSfx('impact');zHit(hz,b);zPop(ex,eh,ey,hz.hp<=0?0:6,b.r*1.6,b.col);SC.remove(b.m);ZBB.splice(i,1);continue}
+  if(hz&&ht<=wt){const ex=b.x+mx*ht,ey=b.y+my*ht,eh=b.h+mh*ht;if(!b.v){zSfx('impact');zHit(hz,b)}zPop(ex,eh,ey,hz.hp<=0?0:6,b.r*1.6,b.col);SC.remove(b.m);ZBB.splice(i,1);continue}
   if(wt<2){zPop(b.x+mx*wt,b.h+mh*wt,b.y+my*wt,6,b.r*1.6,b.col);SC.remove(b.m);ZBB.splice(i,1);continue}
   b.x+=mx;b.y+=my;b.h+=mh;b.d+=b.sp*dt;if(b.d>b.rg||b.h<zH(b.x,b.y,b.h+.4)-.1){zPop(b.x,b.h,b.y,4,b.r*1.4,b.col);SC.remove(b.m);ZBB.splice(i,1);continue}
   b.m.position.set(b.x,b.h,b.y);b.m.scale.setScalar(b.r*(1+.07*Math.sin(tm*22+b.ph)))}}
 
 function zTick(dt){const on=MAPID=='zombie'&&mode=='s'&&SC&&!(LBY&&LBY.on),b1=$('#zf'),b2=$('#zb'),hd=$('#zh');b1.style.display=b2.style.display=on&&ZS.alive?'block':'none';$('#zs').style.display=on&&ZS.alive&&zOwnN()>1?'block':'none';hd.style.display=on?'block':'none';$('#zx').style.display=on&&ZS.alive&&ZS.wpn?'block':'none';if(!on){ZS.prev=sc;return}
- if(ZS.sc!==SC)zReset();try{zVis()}catch(e){}const now=performance.now();if(!ZS.t0){ZS.t0=now;ZS.wave=1;zSpawn(20,0,1001);toast('🧟 FASE 1: 20 zombie tersebar di kota! Cari titik cahaya 🟠 M4 Camo / 🔵 M4 Vanilla Blue, jawab soal → dapat senjata',7000)}
- const el=(now-ZS.t0)/1000;if(ZS.wave==1&&el>=600){ZS.wave=2;zSpawn(40,0,1002);toast('🧟 FASE 2: 40 zombie baru datang!',6000)}if(ZS.wave==2&&el>=1200){ZS.wave=3;zSpawn(50,1,1003);toast('🧟🧟 FASE 3: 50 zombie GANAS menyerbu!',7000)}
+ if(ZS.sc!==SC)zReset();try{zVis()}catch(e){}const now=performance.now(); zNetTick(now);
+ const el=ZS.t0?(now-ZS.t0)/1000:0;if(ZNET.host){if(ZS.wave==1&&el>=600){ZS.wave=2;zSpawn(40,0,1002);zWaveMsg(2)}if(ZS.wave==2&&el>=1200){ZS.wave=3;zSpawn(50,1,1003);zWaveMsg(3)}}
  if(me&&!me.userData.zg){const T=THREE,g=new T.Group();g.add(new T.Mesh(new T.BoxGeometry(.09,.14,1),new T.MeshLambertMaterial({color:'#222'})));me.add(g);me.userData.zg=g}
  if(me&&me.userData.zg){const g=me.userData.zg,w=ZW[ZS.wpn];g.visible=false;g.scale.set(1,1,w.l);g.position.set(.3,1,.35+w.l/2);g.children[0].material.color.set(w.c)}
  if(near&&!lk()){$('#hint').textContent=touch?'Gedung/mobil! Tekan tombol sekop untuk masuk & jawab soal':'Gedung/mobil! Tekan E / klik untuk masuk & jawab soal';$('#dl').textContent='MASUK'}else if(!ZS.wpn)$('#hint').textContent='🟠 M4 Camo · 🔵 M4 Blue: cari titik cahaya & jawab soal';
  const tg=[];if(ZS.alive&&!fell)tg.push({x:P.x,y:P.y,z:Pz});const pe=peers.filter(p=>p.presence&&p.presence.m==='zombie'&&!p.presence.lb);for(const p of pe)if(p.presence.za!==0&&Number.isFinite(+p.presence.x))tg.push({x:+p.presence.x,y:+p.presence.y,z:+p.presence.z||0});
  for(const z of ZS.Z){let bt=null,bd=1e9;for(const t of tg){const d=Math.hypot(t.x-z.x,t.y-z.y);if(d<bd){bd=d;bt=t}}z.fl=Math.max(0,z.fl-dt);const ox=z.x,oy=z.y;
-  const wp=bt?zWay(z,bt):null;if(bt&&(bd>1.1||Math.abs((bt.z||0)-z.z)>1.6)&&z.fl<=0){let a=Math.atan2(wp[1]-z.y,wp[0]-z.x);if(z.ev>0){z.ev-=dt;a+=z.sd*1.5}const st=z.sp*dt,nx=z.x+Math.cos(a)*st,ny=z.y+Math.sin(a)*st;if(aOK(nx,ny,.45,0,0)){z.x=nx;z.y=ny}else if(z.ev<=0){z.ev=.9;z.sd=Math.random()<.5?1:-1}else{const a2=a+z.sd*1.3,mx=z.x+Math.cos(a2)*st,my=z.y+Math.sin(a2)*st;if(aOK(mx,my,.45,0,0)){z.x=mx;z.y=my}else z.sd=-z.sd}z.m.rotation.y=Math.PI/2-Math.atan2(wp[1]-z.y,wp[0]-z.x)}
+  if(!ZNET.host){const f=Math.min(1,dt*7);z.x+=(z.tx-z.x)*f;z.y+=(z.ty-z.y)*f;z.z+=(z.tz-z.z)*f;z.m.rotation.y=z.ry}
+  const wp=bt&&ZNET.host?zWay(z,bt):null;if(ZNET.host&&bt&&(bd>1.1||Math.abs((bt.z||0)-z.z)>1.6)&&z.fl<=0){let a=Math.atan2(wp[1]-z.y,wp[0]-z.x);if(z.ev>0){z.ev-=dt;a+=z.sd*1.5}const st=z.sp*dt,nx=z.x+Math.cos(a)*st,ny=z.y+Math.sin(a)*st;if(aOK(nx,ny,.45,0,0)){z.x=nx;z.y=ny}else if(z.ev<=0){z.ev=.9;z.sd=Math.random()<.5?1:-1}else{const a2=a+z.sd*1.3,mx=z.x+Math.cos(a2)*st,my=z.y+Math.sin(a2)*st;if(aOK(mx,my,.45,0,0)){z.x=mx;z.y=my}else z.sd=-z.sd}z.m.rotation.y=Math.PI/2-Math.atan2(wp[1]-z.y,wp[0]-z.x)}
   z.vx=(z.x-ox)/Math.max(dt,.001);z.vy=(z.y-oy)/Math.max(dt,.001);z.ph+=dt*z.sp*3;{const tz=zH(z.x,z.y,z.z);z.z=tz>=z.z?tz:Math.max(tz,z.z-9*dt)}z.m.position.set(z.x,z.z,z.y);z.m.scale.setScalar(z.fl>0?1.15:1);if(z.m.zg)zgAnim(z,dt,Math.hypot(z.x-P.x,z.y-P.y));z.m.legs[0].rotation.x=Math.sin(z.ph)*.6;z.m.legs[1].rotation.x=-Math.sin(z.ph)*.6;z.m.arms.forEach(a=>a.rotation.x=-1.4+Math.sin(z.ph)*.2);
   z.cd-=dt;if(ZS.alive&&Math.hypot(P.x-z.x,P.y-z.y)<1.3&&Math.abs(Pz-z.z)<1.6&&z.cd<=0){z.cd=1;zHurt()}}
  zUp();zAim();if(window.zRoar)zRoar();if(ZS.fire||ZS.fm)zShoot();zFace(dt);zBubTick(dt);
@@ -2346,10 +2350,7 @@ window.ZGUN_FLIP=true; /* arah bawaan laras; ganti true bila semua senjata terba
 {const _gl=gunLoad,zf=()=>{try{return JSON.parse(localStorage.getItem('zgf3')||'{}')}catch(e){return{}}};
 window.gunLoad=function(i){return _gl(i).then(inf=>{if(inf&&zf()[i])inf.flip=!inf.flip;return inf})};
 const flipNow=()=>{if(MAPID!='zombie'||mode!='s')return;const i=ZS.wpn;if(!i)return;if(!GUNL[i]){toast('⚠️ Model senjata '+ZW[i].n+' belum termuat',2500);return}GUNL[i].flip=!GUNL[i].flip;const v=zf();v[i]=v[i]?0:1;try{localStorage.setItem('zgf3',JSON.stringify(v))}catch(x){}const r=me&&me.userData.zgun;if(r)r.cur=-1;toast('🔁 Moncong '+ZW[i].n+' dibalik (tersimpan)',1800)};
-addEventListener('keydown',e=>{if(e.code=='KeyG'&&!e.repeat)flipNow()});
-const bt=document.createElement('button');bt.id='zflip';bt.type='button';bt.textContent='🔁 Balik senjata (v5)';bt.style.cssText='position:fixed;left:10px;top:56px;z-index:50;display:none;padding:8px 14px;border:0;border-radius:18px;background:#ffb52e;color:#222;font-weight:700;cursor:pointer';
-bt.onpointerdown=e=>e.stopPropagation();bt.onclick=e=>{e.stopPropagation();bt.blur();flipNow()};document.body.appendChild(bt);
-setInterval(()=>{bt.style.display=MAPID=='zombie'&&mode=='s'&&ZS.alive&&ZS.wpn?'block':'none'},400)}
+addEventListener('keydown',e=>{if(e.code=='KeyG'&&!e.repeat)flipNow()});}
 
 /* ===== Senjata 3: models/weapon2.glb — upgrade M4 untuk siswa skor di atas 100 ===== */
 GUN_FILES.push(['models/weapon2.glb','weapon/weapon2.glb','weapons/weapon2.glb','weapon2.glb']);GLEN.push(1.0);
@@ -2382,17 +2383,73 @@ function zIK(up,fo,ha,T,pole){const V=THREE.Vector3,S=new V,E=new V,H=new V;up.g
 function gunUpdate(_d,aimDir,aiming){const u=me&&me.userData;if(!u)return;const r=gunRig();if(!r)return;const wp=ZS.wpn,T=THREE;
  if(r.cur!==wp||(wp>0&&GUNL[wp]&&!r.glbOk&&GUNL[wp])){if(r.node){r.holder.remove(r.node);r.node=null}r.cur=wp;r.glbOk=!!GUNL[wp];if(wp>0){r.node=gunMesh(wp);r.holder.add(r.node)}}
  r.holder.visible=wp>0&&ZS.alive;if(!r.node||!r.holder.visible)return;
- const now=performance.now(),dt=Math.min(.1,(now-r.t)/1000);r.t=now;const shooting=now<ZS.fT||ZS.fire||ZS.fm;r.a+=((shooting?1:0)-r.a)*Math.min(1,dt*12);r.m+=((mvg?1:0)-r.m)*Math.min(1,dt*8);
- me.updateMatrixWorld(true);let RX=-1;const B=r.B;if(B&&B.R.up&&B.L.up){const v=new T.Vector3(),w=new T.Vector3();B.R.up.getWorldPosition(v);me.worldToLocal(v);B.L.up.getWorldPosition(w);me.worldToLocal(w);if(v.x>w.x){const t=B.R;B.R=B.L;B.L=t}}RX=-1;
+ const yawAim=Math.atan2(Math.sin(P.f-ZS.fc),Math.cos(P.f-ZS.fc));zPose(me,r,performance.now()<ZS.fT||ZS.fire||ZS.fm,yawAim,mvg,wt)}
+function zPose(G,r,shooting,yawAim,moving,walk){const T=THREE;
+ const now=performance.now(),dt=Math.min(.1,(now-r.t)/1000);r.t=now;r.a+=((shooting?1:0)-r.a)*Math.min(1,dt*12);r.m+=((moving?1:0)-r.m)*Math.min(1,dt*8);
+ G.updateMatrixWorld(true);let RX=-1;const B=r.B;if(B&&B.R.up&&B.L.up){const v=new T.Vector3(),w=new T.Vector3();B.R.up.getWorldPosition(v);G.worldToLocal(v);B.L.up.getWorldPosition(w);G.worldToLocal(w);if(v.x>w.x){const t=B.R;B.R=B.L;B.L=t}}RX=-1;
  /* pose lari/diam (melintang, laras ke kiri-atas) vs pose tembak (laras lurus, bahu kanan) */
- const L=-RX,yawAim=Math.atan2(Math.sin(P.f-ZS.fc),Math.cos(P.f-ZS.fc)),bob=Math.sin(wt*2)*.02*r.m;
+ const L=-RX,bob=Math.sin(walk*2)*.02*r.m;
  const run=r.m,yc=new T.Euler(-.12-.33*run,L*(.75+.45*run),0,'YXZ'),qc=new T.Quaternion().setFromEuler(yc),pc=new T.Vector3(RX*.02,1.0+bob,.3);
  const qa=new T.Quaternion().setFromEuler(new T.Euler(-.02,shooting?yawAim:0,0,'YXZ')),pa=new T.Vector3(RX*.14,1.27,.34);
  const q=qc.clone().slerp(qa,r.a),pos=pc.clone().lerp(pa,r.a);r.holder.position.copy(pos);r.holder.quaternion.copy(q);r.node.position.set(0,0,0);r.node.quaternion.identity();r.node.scale.setScalar(1);
- me.updateMatrixWorld(true);const gR=new T.Vector3(0,-.07,-.14).applyQuaternion(q).add(pos),gL=new T.Vector3(0,-.02,.26).applyQuaternion(q).add(pos);
- const wR=me.localToWorld(gR.clone()),wL=me.localToWorld(gL.clone());
- if(B&&((B.R.up&&B.R.fo&&B.R.ha)||(B.L.up&&B.L.fo&&B.L.ha))){for(const[sd,tw,sg]of[['R',wR,RX],['L',wL,-RX]]){const t=B[sd];if(!(t.up&&t.fo&&t.ha))continue;const pole=new T.Vector3(sg*.7,-.8,-.2).transformDirection(me.matrixWorld);zIK(t.up,t.fo,t.ha,tw,pole)}}
- else if(u.arms){for(const a of u.arms){const isR=Math.sign(a.position.x)===RX,tl=a.parent.worldToLocal((isR?wR:wL).clone()).sub(a.position);if(tl.lengthSq()>1e-6)a.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),tl.normalize())}}}
-
+ G.updateMatrixWorld(true);const gR=new T.Vector3(0,-.07,-.14).applyQuaternion(q).add(pos),gL=new T.Vector3(0,-.02,.26).applyQuaternion(q).add(pos);
+ const wR=G.localToWorld(gR.clone()),wL=G.localToWorld(gL.clone());
+ if(B&&((B.R.up&&B.R.fo&&B.R.ha)||(B.L.up&&B.L.fo&&B.L.ha))){for(const[sd,tw,sg]of[['R',wR,RX],['L',wL,-RX]]){const t=B[sd];if(!(t.up&&t.fo&&t.ha))continue;const pole=new T.Vector3(sg*.7,-.8,-.2).transformDirection(G.matrixWorld);zIK(t.up,t.fo,t.ha,tw,pole)}}
+ else if(G.userData.arms){for(const a of G.userData.arms){const isR=Math.sign(a.position.x)===RX,tl=a.parent.worldToLocal((isR?wR:wL).clone()).sub(a.position);if(tl.lengthSq()>1e-6)a.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),tl.normalize())}}}
+</script>
+<script>
+/* ===== ZOMBIE KERJA SAMA =====
+   Satu perangkat = HOST: menggerakkan zombie & menghitung darahnya, lalu menyiarkan keadaan.
+   Perangkat lain mengikuti, dan melaporkan total damage-nya lewat pesan posisi. Host keluar -> diganti otomatis. */
+const ZNET={host:0,src:null,heard:0,tick:0,sent:0,d:{},dv:0,seen:{},k:{},sc:null};
+const zN=()=>Object.keys(PL).length+1;
+/* batas Supabase gratis 100 pesan/detik (kirim+terima), jadi makin banyak pemain makin jarang mengirim */
+function zGapMs(){const n=zN();return n<5?0:Math.min(5000,n*n*1000/60)}
+const zOn=()=>MAPID=='zombie'&&mode=='s'&&SC&&!(LBY&&LBY.on);
+function zPK(){return MAPID=='zombie'?[ZS.alive?ZS.wpn:0,performance.now()<ZS.fT?1:0,ZS.fc.toFixed?ZS.fc.toFixed(1):0,ZNET.dv].join(','):''}
+function zPX(){if(MAPID!='zombie')return null;return{wp:ZS.alive?ZS.wpn:0,fi:performance.now()<ZS.fT?1:0,fa:+(+ZS.fc||0).toFixed(2),zd:ZNET.d}}
+function zWaveMsg(w){toast(w==2?'🧟 FASE 2: 40 zombie baru datang!':'🧟🧟 FASE 3: 50 zombie GANAS menyerbu!',7000)}
+function zNetReset(){Object.assign(ZNET,{host:0,src:null,heard:performance.now(),tick:performance.now(),sent:0,d:{},dv:0,seen:{},k:{},sc:SC})}
+const zPeers=()=>peers.filter(p=>p.presence&&p.presence.m==='zombie'&&!p.presence.lb&&p.peer!==myPeerId);
+function zNear(z){return Math.hypot(z.x-P.x,z.y-P.y)<30}
+function zKillFx(z){SC.remove(z.m);const i=ZS.Z.indexOf(z);if(i>=0)ZS.Z.splice(i,1);if(zNear(z)){zSfx('death');zPop(z.x,z.z+1,z.y,16,.45)}}
+function zDamage(z,dmg,by){z.hp-=dmg;if(z.hp>0)return;ZNET.k[by]=(ZNET.k[by]||0)+1;zKillFx(z);ZS.kills=ZNET.k[myPeerId]||0}
+function zBecomeHost(now){ZNET.host=1;ZNET.src=myPeerId;ZNET.seen={};for(const p of zPeers())ZNET.seen[p.peer]=Object.assign({},p.presence.zd);ZNET.d={};
+ if(!ZS.t0){ZS.t0=now;ZS.wave=1;zSpawn(20,0,1001);toast('🧟 FASE 1: 20 zombie tersebar di kota! Bekerja samalah. Cari titik cahaya 🟠 M4 Camo / 🔵 M4 Vanilla Blue, jawab soal → dapat senjata',7000)}}
+function zNetTick(now){if(ZNET.sc!==SC)zNetReset();
+ if(now-ZNET.tick>2500){ZNET.host=0;ZNET.src=null;ZNET.heard=now} /* tab sempat tidur: ikuti host lain dulu */
+ ZNET.tick=now;
+ if(!ZNET.host){const rank=zPeers().filter(p=>p.peer<myPeerId).length;if(now-ZNET.heard>3000+Math.min(rank,5)*1500)zBecomeHost(now);return}
+ const live=new Set(ZS.Z.map(z=>z.id));
+ for(const p of zPeers()){const D=p.presence.zd;if(!D)continue;const S=ZNET.seen[p.peer]||(ZNET.seen[p.peer]={});
+  for(const id in D){const add=D[id]-(S[id]||0);if(add<=0||!live.has(+id))continue;S[id]=D[id];const z=ZS.Z.find(q=>q.id==id);if(z){z.fl=.15;zDamage(z,add,p.peer)}}}
+ if(zPeers().length&&now-ZNET.sent>Math.max(250,zN()*50)){ZNET.sent=now;const f=v=>+v.toFixed(2);
+  room.zs({id:myPeerId,el:f((now-ZS.t0)/1000),w:ZS.wave,k:ZNET.k,z:ZS.Z.map(z=>[z.id,f(z.x),f(z.y),f(z.z),f(z.m.rotation.y),z.hard?1:0,f(z.hp),f(z.sp)])})}}
+window.onZs=p=>{if(!p||!Array.isArray(p.z)||p.id===myPeerId||!zOn()||ZS.sc!==SC||ZNET.sc!==SC)return;const now=performance.now(),mine=ZS.t0?(now-ZS.t0)/1000:-1;
+ if(ZNET.host){if(!(p.el>mine+2||(Math.abs(p.el-mine)<=2&&p.id<myPeerId)))return;ZNET.host=0;ZNET.d={}}
+ else if(ZNET.src&&p.id!==ZNET.src&&now-ZNET.heard<1500&&!(p.el>mine+2||p.id<ZNET.src))return;
+ const first=!ZS.t0,ow=ZS.wave;ZNET.src=p.id;ZNET.heard=now;ZS.t0=now-p.el*1000;ZS.wave=p.w;ZNET.k=p.k||{};ZS.kills=ZNET.k[myPeerId]||0;
+ if(first)toast('🤝 Bergabung dengan tim! Zombie dan fase sama untuk semua pemain.',5000);else if(p.w>ow)zWaveMsg(p.w);
+ const have=new Map(ZS.Z.map(z=>[z.id,z])),live=new Set();
+ for(const[id,x,y,zz,ry,hard,hp,sp]of p.z){live.add(id);let z=have.get(id);
+  if(!z){const m=zMesh(hard);m.position.set(x,zz,y);SC.add(m);z={id,m,x,y,z:zz,hard,ph:id%6,cd:0,ev:0,sd:1,fl:0};ZS.Z.push(z)}
+  if(Math.hypot(x-z.x,y-z.y)>8){z.x=x;z.y=y;z.z=zz}Object.assign(z,{tx:x,ty:y,tz:zz,ry,hp,sp})}
+ for(const[id,z]of have)if(!live.has(id))zKillFx(z);
+ for(const id in ZNET.d)if(!live.has(+id))delete ZNET.d[id]};
+/* ----- senjata & tembakan pemain lain ----- */
+{const base=syncRemoteAvatars;window.syncRemoteAvatars=function(t,dt){base(t,dt);if(MAPID!='zombie')return;try{
+ const now=performance.now();
+ for(const p of peers){const e=remoteAvatars[p.peer];if(!e)continue;const q=p.presence,G=e.G,u=G.userData,wp=q.za===0?0:(+q.wp||0);
+  let r=u.zgun;if(!r||r.mdl!==u.gmodel){if(r)G.remove(r.holder);const holder=new THREE.Group();G.add(holder);r=u.zgun={mdl:u.gmodel,holder,cur:-1,node:null,B:u.gmodel?zArmBones(u.gmodel):null,a:0,m:0,t:now,nx:0,px:G.position.x,pz:G.position.z,mv:0}}
+  if(r.cur!==wp||(wp&&GUNL[wp]&&!r.glbOk)){if(r.node){r.holder.remove(r.node);r.node=null}r.cur=wp;r.glbOk=!!GUNL[wp];if(wp&&ZW[wp]){r.node=gunMesh(wp);r.holder.add(r.node)}}
+  r.holder.visible=!!r.node;if(!r.node)continue;
+  const fire=!!q.fi,body=+q.a||0,aim=fire?+q.fa||0:body;
+  r.mv=Math.hypot(G.position.x-r.px,G.position.z-r.pz)>.015?1:0;r.px=G.position.x;r.pz=G.position.z;
+  zPose(G,r,fire,Math.atan2(Math.sin(body-aim),Math.cos(body-aim)),r.mv,e.w/2);
+  if(fire&&now>r.nx){r.nx=now+ZW[wp].r*1000;zRemoteShot(r,wp,aim,G)}}
+}catch(err){if(!window.__zre){window.__zre=1;console.warn('senjata pemain lain',err)}}}}
+function zRemoteShot(r,wp,a,G){const w=ZW[wp],sp=ZBS[wp];zBubInit();G.updateMatrixWorld(true);const v=new THREE.Vector3(0,0,(GLEN[wp]||.9)/2);r.node.localToWorld(v);
+ if(ZBB.length<200){const m=zOrb(w.col);m.position.copy(v);m.scale.setScalar(ZBR[wp]);SC.add(m);ZBB.push({k:0,v:1,m,x:v.x,y:v.z,h:v.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vh:0,d:0,sp,rg:ZBRG[wp],r:ZBR[wp],ph:0,dmg:0,col:w.col})}
+ const d=Math.hypot(v.x-P.x,v.z-P.y);if(!muted&&d<35)zPlay(wp==3?'shot3':'shot',.5*(1-d/35))}
 </script>
 </body></html>
