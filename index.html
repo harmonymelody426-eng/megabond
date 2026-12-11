@@ -2259,7 +2259,7 @@ function zTick(dt){const on=MAPID=='zombie'&&mode=='s'&&SC&&!(LBY&&LBY.on),b1=$(
   const wp=bt?zWay(z,bt):null;if(bt&&(bd>1.1||Math.abs((bt.z||0)-z.z)>1.6)&&z.fl<=0){let a=Math.atan2(wp[1]-z.y,wp[0]-z.x);if(z.ev>0){z.ev-=dt;a+=z.sd*1.5}const st=z.sp*dt,nx=z.x+Math.cos(a)*st,ny=z.y+Math.sin(a)*st;if(aOK(nx,ny,.45,0,0)){z.x=nx;z.y=ny}else if(z.ev<=0){z.ev=.9;z.sd=Math.random()<.5?1:-1}else{const a2=a+z.sd*1.3,mx=z.x+Math.cos(a2)*st,my=z.y+Math.sin(a2)*st;if(aOK(mx,my,.45,0,0)){z.x=mx;z.y=my}else z.sd=-z.sd}z.m.rotation.y=Math.PI/2-Math.atan2(wp[1]-z.y,wp[0]-z.x)}
   z.vx=(z.x-ox)/Math.max(dt,.001);z.vy=(z.y-oy)/Math.max(dt,.001);z.ph+=dt*z.sp*3;{const tz=zH(z.x,z.y,z.z);z.z=tz>=z.z?tz:Math.max(tz,z.z-9*dt)}z.m.position.set(z.x,z.z,z.y);z.m.scale.setScalar(z.fl>0?1.15:1);if(z.m.zg)zgAnim(z,dt,Math.hypot(z.x-P.x,z.y-P.y));z.m.legs[0].rotation.x=Math.sin(z.ph)*.6;z.m.legs[1].rotation.x=-Math.sin(z.ph)*.6;z.m.arms.forEach(a=>a.rotation.x=-1.4+Math.sin(z.ph)*.2);
   z.cd-=dt;if(ZS.alive&&Math.hypot(P.x-z.x,P.y-z.y)<1.3&&Math.abs(Pz-z.z)<1.6&&z.cd<=0){z.cd=1;zHurt()}}
- zUp();zAim();if(ZS.fire||ZS.fm)zShoot();zFace(dt);zBubTick(dt);
+ zUp();zAim();if(window.zRoar)zRoar();if(ZS.fire||ZS.fm)zShoot();zFace(dt);zBubTick(dt);
  const al=pe.filter(p=>p.presence.za!==0).length+(ZS.alive?1:0);if(!ZS.end&&pe.length&&el>25){if(ZS.alive&&al==1){ZS.end=1;toast('🏆 KAMU JUARA! Pemain terakhir yang bertahan hidup!',20000)}else if(!ZS.alive&&al==0){ZS.end=1;toast('🏁 Semua pemain sudah mati. Selesai!',12000)}}
  const w=ZW[ZS.wpn];hd.textContent='❤️'+Math.max(0,ZS.life)+' 🪖'+ZS.helm+' 🦺'+ZS.vest+' 🩹'+ZS.band+' · 🔫'+(ZS.wpn?ZW[ZS.wpn].n:'-')+' 🔸'+ZS.ammo+' · ⏱'+((el/60)|0)+':'+String(el%60|0).padStart(2,'0')+' · 🧟'+ZS.Z.length+' 💀'+ZS.kills+' 👥'+al;ZS.prev=sc}
 </script>
@@ -2310,21 +2310,48 @@ function zMerge(parts){if(!parts.length)return null;const T=THREE;if(!ZBT)ZBT=ne
  parts.forEach((p,i)=>{m.compose(ps.set(p[0],p[1],p[2]),qq.setFromEuler(e.set(0,p[7]||0,0)),sc.set(p[3],p[4],p[5]));col.set(p[6]);for(let k=0;k<n;k++){const o=(i*n+k)*3;v.fromBufferAttribute(pa,k).applyMatrix4(m);P[o]=v.x;P[o+1]=v.y;P[o+2]=v.z;v.fromBufferAttribute(na,k).applyQuaternion(qq);N[o]=v.x;N[o+1]=v.y;N[o+2]=v.z;C[o]=col.r;C[o+1]=col.g;C[o+2]=col.b}});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));const ms=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));ms.frustumCulled=false;return ms}
 
-/* ===== suara senjata/zombie (ganti nama file di sini bila perlu) ===== */
-const ZSND={shot:{1:'m4sound.mp3',2:'m4sound.mp3',3:'weapon2.mp3'},impact:'impact.mp3',death:'zombideath.mp3'},ZSC={},ZSL_={};
-function zSfx(k){try{if(muted||MAPID!='zombie')return;let f=k=='shot'?ZSND.shot[ZS.wpn]:ZSND[k];if(!f)return;const n=performance.now(),gap=k=='impact'?70:k=='shot'?40:120;if(n-(ZSL_[k+f]||0)<gap)return;ZSL_[k+f]=n;let a=ZSC[f];if(!a){a=ZSC[f]=new Audio(f);a.preload='auto'}const c=a.cloneNode();c.volume=k=='shot'?.55:.7;c.play().catch(()=>{})}catch(e){}}
-['m4sound.mp3','impact.mp3','zombideath.mp3'].forEach(f=>{try{ZSC[f]=new Audio(f);ZSC[f].preload='auto'}catch(e){}});
+/* ===== suara senjata/zombie (ganti nama file di sini bila perlu; nama kedua dst = cadangan) ===== */
+const ZSND={shot:['m4sound.mp3'],shot3:['weapon2.mp3','m4sound.mp3'],impact:['impact.mp3'],death:['zombiedeath.mp3','zombideath.mp3'],roar:['zombieroar.mp3']};
+const ZVOL={shot:1,shot3:1,impact:.8,death:.9,roar:1},ZGAP={shot:60,shot3:60,impact:70,death:120,roar:0},ZMAXV={shot:6,shot3:6,impact:4,death:4,roar:1};
+const ZRR=14; /* jarak zombie mulai terdengar mengaum */
+const ZA={},ZSL_={};let ZAC=null,ZRN=0;
+function zCtx(){if(!ZAC){const C=window.AudioContext||window.webkitAudioContext;if(C)try{ZAC=new C()}catch(e){}}return ZAC}
+function zMissing(k){const m='Suara tidak ditemukan: '+ZSND[k].join(' / ')+' (taruh satu folder dengan HTML, huruf kecil semua)';console.warn(m);if(MAPID=='zombie')toast('⚠️ '+m,6000)}
+/* cadangan memakai <audio> biasa (mis. HTML dibuka langsung dari file, fetch diblokir) */
+function zTag(k,i){const o=ZA[k],f=ZSND[k][i];if(!f){o.bad=true;zMissing(k);return}
+ const a=new Audio();a.preload='auto';a.onerror=()=>zTag(k,i+1);a.src=f;o.f=f;o.pool=[a]}
+async function zLoad(k){const o=ZA[k]={buf:null,pool:null,live:[],bad:false};
+ if(/^https?:/.test(location.protocol)&&zCtx()){for(const f of ZSND[k]){try{const r=await fetch(f);if(!r.ok)continue;const d=await r.arrayBuffer();o.buf=await new Promise((ok,no)=>ZAC.decodeAudioData(d,ok,no));o.f=f;return}catch(e){}}}
+ zTag(k,0)}
+Object.keys(ZSND).forEach(zLoad);
+/* browser/HP baru membolehkan suara setelah layar disentuh / tombol ditekan */
+function zUnlock(){const c=zCtx();if(c&&c.state!='running')c.resume().catch(()=>{});
+ for(const k in ZA){const o=ZA[k];if(!o.pool||o.unl)continue;o.unl=1;while(o.pool.length<ZMAXV[k]){const a=new Audio(o.f);a.preload='auto';o.pool.push(a)}
+  for(const a of o.pool){if(!a.paused)continue;a.muted=true;const p=a.play();if(p)p.then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}}).catch(()=>{a.muted=false;o.unl=0})}}}
+['pointerdown','pointerup','touchend','keydown','click'].forEach(ev=>addEventListener(ev,zUnlock,true));
+function zPlay(k,vol){const o=ZA[k];if(!o||o.bad)return;const n=performance.now();if(n-(ZSL_[k]||0)<ZGAP[k])return;ZSL_[k]=n;
+ const v=Math.max(0,Math.min(1,vol===undefined?ZVOL[k]:vol));
+ if(o.buf){if(ZAC.state!='running'){ZAC.resume().catch(()=>{});return}const s=ZAC.createBufferSource(),g=ZAC.createGain();s.buffer=o.buf;g.gain.value=v;s.connect(g);g.connect(ZAC.destination);
+  while(o.live.length>=ZMAXV[k])try{o.live.shift().stop()}catch(e){}o.live.push(s);s.onended=()=>{const i=o.live.indexOf(s);if(i>=0)o.live.splice(i,1)};s.start();return}
+ if(o.pool){let a=o.pool.find(x=>x.paused||x.ended);if(!a){if(o.pool.length<ZMAXV[k]){a=new Audio(o.f);o.pool.push(a)}else{a=o.pool.shift();o.pool.push(a)}}a.muted=false;a.volume=v;try{a.currentTime=0}catch(e){}a.play().catch(()=>{})}}
+function zSfx(k){try{if(muted||MAPID!='zombie')return;if(k=='shot'&&ZS.wpn==3)k='shot3';zPlay(k)}catch(e){}}
+/* auman: zombie terdekat dalam radius ZRR; makin dekat makin keras & makin sering */
+function zRoar(){try{if(muted||!ZS.alive||MAPID!='zombie')return;const n=performance.now();if(n<ZRN)return;
+ let d=1e9;for(const z of ZS.Z)if(Math.abs(Pz-z.z)<4)d=Math.min(d,Math.hypot(P.x-z.x,P.y-z.y));if(d>ZRR)return;
+ const o=ZA.roar;if(!o||o.bad)return;const q=1-d/ZRR,len=o.buf?o.buf.duration:(o.pool&&o.pool[0].duration)||2;
+ ZRN=n+len*1000+1000+(1-q)*4000+Math.random()*1000;zPlay('roar',.3+.7*q)}catch(e){}}
+window.tesZombie=k=>{zUnlock();zPlay(k||'shot')};
 /* tombol G: balik arah moncong senjata bila model GLB terbalik */
-window.ZGUN_FLIP=true; /* balik arah bawaan: laras kebalik di semua senjata */
-{const _gl=gunLoad,zf=()=>{try{return JSON.parse(localStorage.getItem('zgf')||'{}')}catch(e){return{}}};
+window.ZGUN_FLIP=false; /* arah bawaan laras; ganti true bila semua senjata terbalik */
+{const _gl=gunLoad,zf=()=>{try{return JSON.parse(localStorage.getItem('zgf2')||'{}')}catch(e){return{}}};
 window.gunLoad=function(i){return _gl(i).then(inf=>{if(inf&&zf()[i])inf.flip=!inf.flip;return inf})};
-addEventListener('keydown',e=>{if(e.code!='KeyG'||MAPID!='zombie'||mode!='s'||e.repeat)return;const i=ZS.wpn;if(!i||!GUNL[i])return;GUNL[i].flip=!GUNL[i].flip;const v=zf();v[i]=v[i]?0:1;try{localStorage.setItem('zgf',JSON.stringify(v))}catch(x){}const r=me&&me.userData.zgun;if(r)r.cur=-1;toast('🔁 Moncong '+ZW[i].n+' dibalik (tersimpan)',1800)})}
+addEventListener('keydown',e=>{if(e.code!='KeyG'||MAPID!='zombie'||mode!='s'||e.repeat)return;const i=ZS.wpn;if(!i||!GUNL[i])return;GUNL[i].flip=!GUNL[i].flip;const v=zf();v[i]=v[i]?0:1;try{localStorage.setItem('zgf2',JSON.stringify(v))}catch(x){}const r=me&&me.userData.zgun;if(r)r.cur=-1;toast('🔁 Moncong '+ZW[i].n+' dibalik (tersimpan)',1800)})}
 
 /* ===== Senjata 3: models/weapon2.glb — upgrade M4 untuk siswa skor di atas 100 ===== */
 GUN_FILES.push(['models/weapon2.glb','weapon/weapon2.glb','weapons/weapon2.glb','weapon2.glb']);GLEN.push(1.0);
 ZW.push({n:'Weapon 2 (Upgrade)',d:4.5,r:.08,c:'#8a2a8a',l:1,col:'#ff3df2'});ZBS.push(55);ZBR.push(.24);ZBRG.push(70);ZMR.push(42);
 PRE.zombie=()=>Promise.all([zgLoad(),gunLoad(1),gunLoad(2),gunLoad(3)]);
-try{ZSC['weapon2.mp3']=new Audio('weapon2.mp3');ZSC['weapon2.mp3'].preload='auto'}catch(e){}
+
 const ZUP_SC=100;
 function zOwnN(){return(ZS.own[1]?1:0)+(ZS.own[2]?1:0)+(ZS.own[3]?1:0)}
 function zUp(){if(ZS.alive&&sc>ZUP_SC&&!ZS.own[3]){ZS.own[3]=1;ZS.wpn=3;ZS.ammo+=100;toast('🔥 Skor di atas '+ZUP_SC+'! UPGRADE: Weapon 2 + 100 peluru (🔄 / Q = ganti senjata)',6000)}}
