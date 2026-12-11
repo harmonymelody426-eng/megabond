@@ -2347,7 +2347,7 @@ window.ZGUN_FLIP=true; /* arah bawaan laras; ganti true bila semua senjata terba
 window.gunLoad=function(i){return _gl(i).then(inf=>{if(inf&&zf()[i])inf.flip=!inf.flip;return inf})};
 const flipNow=()=>{if(MAPID!='zombie'||mode!='s')return;const i=ZS.wpn;if(!i)return;if(!GUNL[i]){toast('⚠️ Model senjata '+ZW[i].n+' belum termuat',2500);return}GUNL[i].flip=!GUNL[i].flip;const v=zf();v[i]=v[i]?0:1;try{localStorage.setItem('zgf3',JSON.stringify(v))}catch(x){}const r=me&&me.userData.zgun;if(r)r.cur=-1;toast('🔁 Moncong '+ZW[i].n+' dibalik (tersimpan)',1800)};
 addEventListener('keydown',e=>{if(e.code=='KeyG'&&!e.repeat)flipNow()});
-const bt=document.createElement('button');bt.id='zflip';bt.type='button';bt.textContent='🔁 Balik senjata';bt.style.cssText='position:fixed;left:10px;top:56px;z-index:50;display:none;padding:8px 14px;border:0;border-radius:18px;background:#ffb52e;color:#222;font-weight:700;cursor:pointer';
+const bt=document.createElement('button');bt.id='zflip';bt.type='button';bt.textContent='🔁 Balik senjata (v5)';bt.style.cssText='position:fixed;left:10px;top:56px;z-index:50;display:none;padding:8px 14px;border:0;border-radius:18px;background:#ffb52e;color:#222;font-weight:700;cursor:pointer';
 bt.onpointerdown=e=>e.stopPropagation();bt.onclick=e=>{e.stopPropagation();bt.blur();flipNow()};document.body.appendChild(bt);
 setInterval(()=>{bt.style.display=MAPID=='zombie'&&mode=='s'&&ZS.alive&&ZS.wpn?'block':'none'},400)}
 
