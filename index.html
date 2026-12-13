@@ -2452,4 +2452,477 @@ function zRemoteShot(r,wp,a,G){const w=ZW[wp],sp=ZBS[wp];zBubInit();G.updateMatr
  if(ZBB.length<200){const m=zOrb(w.col);m.position.copy(v);m.scale.setScalar(ZBR[wp]);SC.add(m);ZBB.push({k:0,v:1,m,x:v.x,y:v.z,h:v.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vh:0,d:0,sp,rg:ZBRG[wp],r:ZBR[wp],ph:0,dmg:0,col:w.col})}
  const d=Math.hypot(v.x-P.x,v.z-P.y);if(!muted&&d<35)zPlay(wp==3?'shot3':'shot',.5*(1-d/35))}
 </script>
+<script>
+/* =====================================================================
+   KATEGORI MATERI — SIKLUS AIR 3D
+   Berdiri sendiri (renderer & layar terpisah), tidak mengubah map game.
+   Edit isi pelajaran & soal di daftar AIR_STAGES di bawah ini.
+   ===================================================================== */
+(()=>{
+'use strict';
+const AIR_LULUS=2;                 /* minimal jawaban benar (dari 3) untuk naik tahap */
+const AIR_SAVE='mb_air_v1';
+
+const AIR_STAGES=[
+{key:'Evaporasi',icon:'☀️',cp:[-23,0],area:[-46,0,28],alt:1,plat:false,
+ guru:'Selamat datang, anak-anak! Kita mulai dari laut. Sentuh tanda checkpoint, lalu baca materinya.',
+ pages:[
+  ['Tahap 1: Evaporasi','Matahari memanaskan air di laut, danau, dan sungai. Air yang panas berubah menjadi uap air, lalu naik ke udara. Perubahan air menjadi uap ini disebut evaporasi atau penguapan.','Uap air sebenarnya tidak terlihat. Butiran putih yang naik di peta ini hanya gambaran supaya kita bisa mengamatinya.'],
+  ['Tumbuhan juga menguapkan air','Tumbuhan menyerap air lewat akar, lalu melepaskan uap air lewat daunnya. Proses ini disebut transpirasi.','Gabungan evaporasi dan transpirasi disebut evapotranspirasi. Makin terik dan makin berangin, makin cepat air menguap.']],
+ spots:[[-40,8,'☀️ Panas Matahari adalah tenaga utama penggerak siklus air.'],[-58,-10,'🌊 Laut adalah sumber uap air terbesar di Bumi.'],[-30,-17,'🌴 Daun melepaskan uap air: inilah transpirasi.']],
+ quiz:[
+  ['Perubahan air menjadi uap karena panas Matahari disebut …',['Evaporasi','Kondensasi','Presipitasi','Infiltrasi'],'Evaporasi adalah penguapan air.'],
+  ['Penguapan air dari daun tumbuhan disebut …',['Transpirasi','Fotosintesis','Kondensasi','Sublimasi'],'Penguapan lewat daun bernama transpirasi.'],
+  ['Sumber energi utama yang menggerakkan siklus air adalah …',['Matahari','Bulan','Angin malam','Listrik'],'Panas Matahari membuat air menguap.']]},
+{key:'Kondensasi',icon:'☁️',cp:[-38,-6],area:[-42,0,28],alt:14,plat:true,
+ guru:'Hebat! Sekarang kita naik ke langit. Lihat, uap air mulai berubah menjadi awan.',
+ pages:[
+  ['Tahap 2: Kondensasi','Uap air naik makin tinggi. Di atas sana udaranya lebih dingin, sehingga uap air berubah menjadi titik-titik air yang sangat kecil. Perubahan ini disebut kondensasi atau pengembunan.','Contoh di rumah: bagian luar gelas berisi es menjadi basah karena uap air di udara mengembun.'],
+  ['Lahirnya awan','Titik air yang amat kecil menempel pada debu atau butiran garam di udara. Jutaan titik air yang berkumpul terlihat sebagai awan.','Catatan: di alam, awan berada ratusan sampai ribuan meter di atas tanah. Ketinggian di peta ini dibuat lebih pendek supaya mudah dijelajahi.']],
+ spots:[[-52,6,'❄️ Makin tinggi tempatnya, udara umumnya makin dingin.'],[-30,10,'🧂 Debu dan garam menjadi tempat menempel titik air.'],[-46,-15,'☁️ Awan tersusun dari titik air atau kristal es yang sangat kecil.']],
+ quiz:[
+  ['Uap air berubah menjadi titik-titik air disebut …',['Kondensasi','Evaporasi','Transpirasi','Perkolasi'],'Itu kondensasi atau pengembunan.'],
+  ['Mengapa uap air mengembun di ketinggian?',['Karena udara di atas lebih dingin','Karena udara di atas lebih panas','Karena tidak ada udara','Karena dekat dengan laut'],'Suhu yang lebih rendah membuat uap mengembun.'],
+  ['Awan terbentuk dari …',['Kumpulan titik air atau kristal es yang sangat kecil','Asap kendaraan saja','Kapas yang terbang','Gumpalan garam'],'Awan adalah kumpulan titik air atau es yang sangat kecil.']]},
+{key:'Awan Menuju Gunung',icon:'🌬️',cp:[2,-14],area:[8,-4,24],alt:22,plat:true,
+ guru:'Angin meniup awan ke daratan. Ayo ikuti perjalanannya menuju gunung!',
+ pages:[
+  ['Tahap 3: Adveksi','Angin mendorong uap air dan awan dari atas laut menuju daratan. Perpindahan secara mendatar oleh angin ini disebut adveksi.','Karena itu, hujan bisa turun jauh dari laut tempat airnya menguap.'],
+  ['Awan naik di lereng gunung','Saat angin menabrak gunung, udara yang lembap terpaksa naik mengikuti lereng. Semakin naik, udaranya semakin dingin.','Akibatnya makin banyak uap mengembun, awan menjadi tebal dan gelap. Hujan yang terjadi karena cara ini disebut hujan orografis.']],
+ spots:[[-4,4,'🌬️ Angin adalah kendaraan awan.'],[16,-10,'⛰️ Lereng gunung memaksa udara lembap naik.'],[20,10,'🌫️ Awan makin tebal dan gelap: tanda hujan akan turun.']],
+ quiz:[
+  ['Perpindahan awan secara mendatar karena angin disebut …',['Adveksi','Infiltrasi','Evaporasi','Presipitasi'],'Adveksi adalah perpindahan oleh angin secara mendatar.'],
+  ['Apa yang terjadi saat udara lembap menabrak gunung?',['Udara naik, mendingin, lalu awan menebal','Udara turun dan menjadi panas','Awan langsung hilang','Air laut bertambah asin'],'Udara dipaksa naik sehingga mendingin.'],
+  ['Hujan yang terjadi karena udara lembap naik di lereng gunung disebut …',['Hujan orografis','Hujan meteor','Hujan buatan','Hujan asam'],'Namanya hujan orografis.']]},
+{key:'Presipitasi',icon:'🌧️',cp:[42,-18],area:[52,0,26],alt:39,plat:true,
+ guru:'Kita sudah di atas puncak gunung. Dengar gemuruhnya? Hujan sedang turun!',
+ pages:[
+  ['Tahap 4: Presipitasi','Titik-titik air di awan saling bergabung menjadi tetes yang makin besar. Ketika sudah terlalu berat untuk ditahan udara, air jatuh ke Bumi. Peristiwa ini disebut presipitasi.',''],
+  ['Macam-macam presipitasi','Di Indonesia, bentuk yang paling sering kita jumpai adalah hujan, dan kadang hujan es. Di daerah yang sangat dingin, air bisa jatuh sebagai salju.','Setelah melewati puncak, udara di sisi gunung sebelahnya lebih kering. Daerah itu disebut daerah bayangan hujan.']],
+ spots:[[58,8,'💧 Tetes hujan terbentuk dari banyak sekali titik air awan.'],[46,14,'⚡ Awan hujan yang tinggi dapat menimbulkan petir. Berlindunglah!'],[66,-8,'🍂 Sisi balik gunung cenderung lebih kering (bayangan hujan).']],
+ quiz:[
+  ['Jatuhnya air dari awan ke permukaan Bumi disebut …',['Presipitasi','Evaporasi','Adveksi','Kondensasi'],'Hujan adalah salah satu bentuk presipitasi.'],
+  ['Mengapa titik air di awan akhirnya jatuh?',['Karena bergabung menjadi tetes yang makin berat','Karena awannya disapu petir','Karena Matahari menariknya','Karena titik airnya makin ringan'],'Tetes yang berat tidak bisa lagi ditahan udara.'],
+  ['Yang BUKAN bentuk presipitasi adalah …',['Uap air yang naik','Hujan','Salju','Hujan es'],'Uap yang naik adalah hasil penguapan.']]},
+{key:'Meresap & Mengalir',icon:'🏞️',cp:[8,38],area:[0,28,32],alt:1,plat:false,
+ guru:'Tahap terakhir! Ayo ikuti air hujan yang meresap ke tanah dan mengalir pulang ke laut.',
+ pages:[
+  ['Tahap 5: Infiltrasi dan Aliran','Sebagian air hujan meresap ke dalam tanah (infiltrasi), lalu merembes lebih dalam menjadi air tanah (perkolasi). Air tanah dapat keluar sebagai mata air atau dipakai lewat sumur.','Sebagian lagi mengalir di permukaan menuju selokan dan sungai, lalu kembali ke laut. Siklus pun dimulai lagi.'],
+  ['Tugas kita menjaga air','Akar pohon membantu air meresap dan menahan tanah. Kalau hutan gundul, air lebih banyak mengalir di permukaan sehingga bisa terjadi banjir dan longsor.','Ayo menanam pohon, membuat resapan, tidak membuang sampah ke sungai, dan memakai air seperlunya.']],
+ spots:[[14,27,'🌱 Infiltrasi: air meresap masuk ke dalam tanah.'],[-10,25,'🏞️ Sungai membawa air permukaan kembali ke laut.'],[-27,26,'🔁 Air sampai di laut, lalu menguap lagi. Siklusnya terus berulang!']],
+ quiz:[
+  ['Meresapnya air hujan ke dalam tanah disebut …',['Infiltrasi','Transpirasi','Adveksi','Evaporasi'],'Infiltrasi adalah peresapan air ke tanah.'],
+  ['Apa akibat hutan yang gundul saat hujan deras?',['Mudah terjadi banjir dan longsor','Air tanah makin banyak','Sungai menjadi lebih jernih','Tidak ada pengaruhnya'],'Tanpa akar, air sulit meresap dan tanah mudah longsor.'],
+  ['Urutan siklus air yang benar adalah …',['Evaporasi → kondensasi → presipitasi → mengalir/meresap','Presipitasi → evaporasi → infiltrasi → adveksi','Kondensasi → infiltrasi → evaporasi → presipitasi','Infiltrasi → presipitasi → kondensasi → evaporasi'],'Menguap, mengembun, turun hujan, lalu mengalir atau meresap.']]}
+];
+
+/* ---------- UI ---------- */
+const css=`
+#air{position:fixed;inset:0;background:#8fc8ee;z-index:20;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+#air[hidden],#air [hidden]{display:none!important}
+#airc{width:100%;height:100%;display:block;touch-action:none}
+.airtop{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:8px 10px;pointer-events:none;flex-wrap:wrap}
+.airtop>*{pointer-events:auto}
+#air .airtop button{padding:6px 10px;font-size:13px}
+.airpill{background:#08233acc;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+#airsteps{display:flex;gap:4px}#airsteps i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#08233acc;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid transparent;opacity:.55}
+#airsteps i.on{opacity:1;border-color:#ffd54a}#airsteps i.ok{opacity:1;background:#1f8f4e}
+#airhint{position:absolute;left:50%;transform:translateX(-50%);top:54px;background:#08233ad9;border-radius:12px;padding:7px 14px;font-size:13px;text-align:center;width:max-content;max-width:86vw;pointer-events:none}
+#airbub{position:absolute;transform:translate(-50%,-100%);background:#fffdf3;color:#23170a;border-radius:14px;padding:8px 12px;font-size:13px;width:max-content;max-width:230px;pointer-events:none;box-shadow:0 4px 14px #0006}
+#airbub b{display:block;color:#9a5b00;font-size:11px}
+.airlbl{position:absolute;transform:translate(-50%,-50%);background:#08233ab3;border:1px solid #fff6;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;letter-spacing:.3px}
+#airact{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#airact button{padding:13px 18px;font-size:15px;box-shadow:0 5px 16px #0007}
+#airjoy{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff9;background:#0003;pointer-events:none;left:28px;bottom:28px;display:none}
+#airjoy i{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#ffd54acc}
+@media (pointer:coarse){#airjoy{display:block}}
+#airtoast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#123f27ee;border:2px solid #7be3a0;border-radius:14px;padding:10px 16px;font-size:14px;width:max-content;max-width:88vw;text-align:center;pointer-events:none}
+.airmod{position:absolute;inset:0;background:#04121fa8;display:flex;align-items:center;justify-content:center;padding:14px;z-index:3}
+.aircard{background:#fdf8ea;color:#2a1c0a;border-radius:18px;padding:20px;width:100%;max-width:560px;max-height:100%;overflow:auto;box-sizing:border-box;user-select:text;-webkit-user-select:text;border-top:8px solid #2d8fd5}
+.aircard h2{margin:0 0 10px;font-size:21px}.aircard p{line-height:1.6;margin:0 0 10px;font-size:16px}
+.aircard .note{background:#e3f1fb;border-radius:10px;padding:10px 12px;font-size:14px}
+.aircard .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.aircard .opt{display:block;width:100%;text-align:left;margin:7px 0;background:#fff;color:#2a1c0a;border:2px solid #d8c9a4;font-weight:600}
+.aircard .opt.ok{background:#d7f5df;border-color:#1f8f4e}.aircard .opt.no{background:#fde0dc;border-color:#c0392b}
+.aircard .opt:disabled{opacity:1}
+.aircard canvas{width:100%;height:auto;display:block;border-radius:12px}
+.aircat{margin:6px 0 -4px;font-size:15px;text-align:left;color:var(--a)}
+`;
+const st=document.createElement('style');st.textContent=css;document.head.append(st);
+const root=document.createElement('div');root.id='air';root.hidden=true;
+root.innerHTML=`<canvas id="airc"></canvas><div id="airlbls"></div><div id="airbub" hidden></div>
+<div class="airtop"><button id="airx">← Keluar</button><div id="airsteps"></div><span class="airpill" id="airalt"></span><button id="airsnd">🔊</button></div>
+<div id="airhint"></div><div id="airjoy"><i></i></div>
+<div id="airact"><button id="airread" hidden>📖 Baca Materi</button><button id="airquiz" hidden>📝 Jawab Soal Tahap</button><button id="airbadge" hidden>🏅 Lihat Lencana</button></div>
+<div id="airtoast" hidden></div><div class="airmod" id="airmod" hidden><div class="aircard" id="aircard"></div></div>`;
+document.body.append(root);
+const q=s=>root.querySelector(s);
+
+/* kartu di halaman Pilih Dunia: dipisah jadi kategori Game dan Materi */
+{const d=document.getElementById('dash'),back=document.getElementById('dback'),first=d.querySelector('.mapc');
+ const h=t=>{const e=document.createElement('h3');e.className='aircat';e.textContent=t;return e};
+ d.insertBefore(h('🎮 Kategori Game'),first);
+ const b=document.createElement('button');b.className='mapc';b.id='airgo';b.style.cssText='background:linear-gradient(135deg,#39a7e0,#bfeaff);color:#062b45';
+ b.innerHTML='💧 Siklus Air 3D<br><small>Belajar bersama Pak Guru: laut, awan, gunung, hujan, sungai. Baca materi, dapat sayap, jawab soal, raih lencana!</small>';
+ d.insertBefore(h('📚 Kategori Materi'),back);d.insertBefore(b,back);b.onclick=()=>enter()}
+
+/* ---------- keadaan ---------- */
+let R,SC,CM,SUN,me,guru,built=false,raf=0,on=false,last=0,T=0;
+let S=0,wings=false,read=false,fin=false,fly=null,page=0,sound=true,score=[0,0,0,0,0],seen={},bubT=0,toastT=0,near=false;
+const P={x:0,y:0,z:0,f:0},CAM={a:Math.PI,p:.32,d:7},K={},joy={id:null,x:0,y:0,ox:0,oy:0},drag={id:null,x:0,y:0};
+const U={t:{value:0}};
+const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+
+/* ---------- medan ---------- */
+const hsh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+function noise(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(hsh(i,j),hsh(i+1,j),u),lerp(hsh(i,j+1),hsh(i+1,j+1),u),v)}
+const fbm=(x,y)=>noise(x,y)*.57+noise(x*2.1,y*2.1)*.29+noise(x*4.3,y*4.3)*.14;
+const RIV=[[46,13],[36,23],[24,28],[14,32],[2,31],[-9,26],[-19,25],[-29,24],[-40,23]];
+function rivDist(x,z){let best=1e9,along=0;for(let i=0;i<RIV.length-1;i++){const[ax,az]=RIV[i],[bx,bz]=RIV[i+1],dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<best){best=d;along=i+t}}return[best,along]}
+function baseH(x,z){
+ const shore=-28+Math.sin(z*.055)*4*sm(8,30,Math.abs(z));
+ let h=x<shore?Math.max(-7,(x-shore)*.2):Math.min(2.4,(x-shore)*.22)+sm(shore+6,shore+50,x)*(fbm(x*.045,z*.045)-.3)*6;
+ const dm=Math.hypot(x-55,(z+2)*1.08),m=Math.max(0,1-dm/52);
+ h+=Math.pow(m,1.55)*36*(.82+.36*fbm(x*.09,z*.09));
+ if(dm<6)h-=(6-dm)*.7;                                   /* kawah kecil */
+ const d2=Math.hypot(x-92,z-48),d3=Math.hypot(x-86,z+58);
+ h+=Math.pow(Math.max(0,1-d2/44),1.4)*22+Math.pow(Math.max(0,1-d3/48),1.4)*26;
+ return h}
+function gh(x,z){const h=baseH(x,z),[d,al]=rivDist(x,z);if(d>5||x<-31)return h;
+ const bed=riverY(al)-.7;return d<1.8?Math.min(h,bed):lerp(Math.min(h,bed),h,sm(1.8,5,d))}
+let _ry=null;
+function riverY(al){if(!_ry){_ry=[];let p=1e9;for(const[x,z]of RIV){p=Math.min(p,Math.max(.12,baseH(x,z)-.35));_ry.push(p)}}
+ const i=clamp(Math.floor(al),0,_ry.length-2);return lerp(_ry[i],_ry[i+1],al-i)}
+
+/* ---------- tekstur buatan ---------- */
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
+const softTex=(core,edge)=>canvasTex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,62);r.addColorStop(0,core);r.addColorStop(.45,edge);r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+const cloudTex=()=>canvasTex(128,128,g=>{for(let i=0;i<22;i++){const x=64+(hsh(i,1)-.5)*66,y=64+(hsh(i,2)-.5)*38,rr=14+hsh(i,3)*20,r=g.createRadialGradient(x,y,0,x,y,rr);r.addColorStop(0,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}});
+function textSprite(text,bg,sc){const t=canvasTex(512,128,g=>{g.font='800 54px system-ui,sans-serif';const w=Math.min(500,g.measureText(text).width+50);g.fillStyle=bg;const x=(512-w)/2;g.beginPath();g.moveTo(x+30,18);g.arcTo(x+w,18,x+w,110,30);g.arcTo(x+w,110,x,110,30);g.arcTo(x,110,x,18,30);g.arcTo(x,18,x+w,18,30);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66,470)});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,transparent:true}));s.scale.set(4*sc,1*sc,1);return s}
+
+/* ---------- membangun dunia ---------- */
+let vapor,rain,splash,riverTex,flash,flashT=3,cpMarks=[],plats=[],spotsO=[],clouds=[],winds,seep,LBL=[];
+function build(){
+ const lo=QL=='lo',hi=QL=='hi';
+ R=new THREE.WebGLRenderer({canvas:q('#airc'),antialias:!lo,powerPreference:'high-performance'});
+ R.setPixelRatio(Math.min(devicePixelRatio||1,hi?1.75:lo?1:1.35));R.shadowMap.enabled=!lo;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.98;
+ SC=new THREE.Scene();SC.fog=new THREE.Fog('#bfdcef',110,330);
+ CM=new THREE.PerspectiveCamera(58,1,.3,900);
+ const sunDir=new THREE.Vector3(-.55,.62,-.4).normalize();
+ SC.add(new THREE.HemisphereLight('#bcd9f5','#4f4330',.62));
+ SUN=new THREE.DirectionalLight('#ffedc4',1.2);SUN.castShadow=!lo;SUN.shadow.mapSize.set(hi?2048:1024,hi?2048:1024);
+ const oc=SUN.shadow.camera;oc.left=oc.bottom=-34;oc.right=oc.top=34;oc.far=160;SUN.shadow.bias=-.0006;SC.add(SUN,SUN.target);SUN.userData.dir=sunDir;
+ /* langit */
+ SC.add(new THREE.Mesh(new THREE.SphereGeometry(600,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sd:{value:sunDir}},
+  vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 sd;varying vec3 v;void main(){float h=clamp(v.y,0.,1.);vec3 c=mix(vec3(.75,.87,.94),vec3(.20,.48,.82),pow(h,.6));float s=max(dot(v,sd),0.);c+=vec3(1.,.85,.55)*(pow(s,900.)*2.+pow(s,24.)*.25);gl_FragColor=vec4(c,1.);}'})));
+ /* matahari */
+ const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex('rgba(255,255,230,1)','rgba(255,205,90,.55)'),depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+ sun.position.set(-150,110,-90);sun.scale.set(60,60,1);SC.add(sun);
+
+ /* tanah */
+ {const W=320,D=260,nx=lo?150:230,nz=lo?120:190,g=new THREE.PlaneGeometry(W,D,nx,nz);g.rotateX(-Math.PI/2);
+  const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color(),C=h=>new THREE.Color(h),sand=C('#bfa873'),wet=C('#75633f'),grass=C('#3f7a2b'),grass2=C('#5c8a32'),forest=C('#22502a'),rock=C('#6f6458'),dark=C('#4a413a'),bed=C('#6f6a55');
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=gh(x,z),n=fbm(x*.16,z*.16);p.setY(i,h);
+   if(h<0)c.copy(wet).lerp(bed,sm(0,-3,h));else if(h<1.5)c.copy(sand).lerp(grass2,sm(.9,1.5,h));
+   else{c.copy(grass).lerp(grass2,n);c.lerp(forest,sm(4,9,h)*.9);c.lerp(rock,sm(17,24,h+n*5));c.lerp(dark,sm(28,35,h+n*4))}
+   const[rd]=rivDist(x,z);if(x>-30&&rd<3.2)c.lerp(sand,sm(3.2,1.8,rd)*.8);
+   const v=.82+hsh(x*3.1,z*2.7)*.12+fbm(x*.6,z*.6)*.24;col[i*3]=c.r*v;col[i*3+1]=c.g*v;col[i*3+2]=c.b*v}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,map:(()=>{const t=canvasTex(256,256,(x2,w)=>{x2.fillStyle='#e9e9e9';x2.fillRect(0,0,w,w);for(let i=0;i<5200;i++){const v=170+hsh(i,71)*85|0;x2.fillStyle=`rgb(${v},${v},${v})`;x2.fillRect(hsh(i,72)*w,hsh(i,73)*w,1+hsh(i,74)*2.5,1+hsh(i,75)*2.5)}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(46,38);t.anisotropy=4;return t})()}));m.receiveShadow=true;SC.add(m)}
+ /* laut */
+ {const g=new THREE.PlaneGeometry(520,620,lo?90:170,lo?100:200);g.rotateX(-Math.PI/2);g.translate(-283,0,0);
+  SC.add(new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,fog:false,uniforms:{t:U.t,sd:{value:sunDir}},
+   vertexShader:`uniform float t;varying vec3 w;varying vec3 n;
+   void main(){vec3 p=position;float k=smoothstep(-26.,-42.,p.x);vec2 s=vec2(0.);
+   float a=p.x*.22+p.z*.07+t*1.25,b=p.x*.11-p.z*.19+t*.9,c=p.x*.5+p.z*.4+t*2.1;
+   p.y+=(sin(a)*.30+sin(b)*.22+sin(c)*.07)*k+.05+sin(t*1.3+p.z*.2)*.05;
+   s.x=(cos(a)*.30*.22+cos(b)*.22*.11+cos(c)*.07*.5)*k;s.y=(cos(a)*.30*.07-cos(b)*.22*.19+cos(c)*.07*.4)*k;
+   n=normalize(vec3(-s.x,1.,-s.y));w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+   fragmentShader:`uniform float t;uniform vec3 sd;varying vec3 w;varying vec3 n;
+   void main(){vec2 q=w.xz;vec3 r=vec3(cos(q.x*1.7+q.y*.9+t*2.)+cos(q.x*.6-q.y*2.3+t*1.6),0.,cos(q.y*1.9+q.x*.5+t*1.8)+cos(q.x*2.6+q.y*1.2-t*2.4));
+   vec3 N=normalize(n+r*.055),V=normalize(cameraPosition-w);float f=pow(1.-max(dot(N,V),0.),4.);
+   float deep=smoothstep(-28.,-62.,w.x);vec3 c=mix(vec3(.12,.60,.62),vec3(.02,.24,.42),deep);
+   c=mix(c,vec3(.62,.80,.93),.08+f*.75);vec3 H=normalize(sd+V);c+=vec3(1.,.9,.65)*pow(max(dot(N,H),0.),220.)*1.3;
+   float foam=smoothstep(3.4,0.,abs(w.x+28.6+sin(t*1.1+w.z*.25)*1.3))*(.45+.55*sin(w.z*1.7+t*2.+sin(w.x*3.)));
+   c=mix(c,vec3(1.),clamp(foam,0.,1.)*.75);
+   float far=smoothstep(150.,320.,distance(cameraPosition,w));c=mix(c,vec3(.75,.86,.94),far);
+   gl_FragColor=vec4(c,mix(.74,.97,deep));}`})))}
+ /* sungai */
+ {const curve=new THREE.CatmullRomCurve3(RIV.map((p,i)=>new THREE.Vector3(p[0],riverY(i)+.05,p[1]))),N=150,pos=[],uv=[],idx=[];
+  for(let i=0;i<=N;i++){const u=i/N,p=curve.getPoint(u),tg=curve.getTangent(u),sx=-tg.z,sz=tg.x,l=Math.hypot(sx,sz)||1,w=.8+u*1.5;
+   for(const s of[-1,1]){const x=p.x+sx/l*w*s,z=p.z+sz/l*w*s;pos.push(x,Math.max(p.y,.12),z);uv.push((s+1)/2,u*22)}
+   if(i<N){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  riverTex=canvasTex(64,128,x=>{x.fillStyle='#3b9fca';x.fillRect(0,0,64,128);for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${.12+hsh(i,7)*.35})`;x.fillRect(hsh(i,8)*64,hsh(i,9)*128,1.5,6+hsh(i,4)*16)}});
+  riverTex.wrapS=riverTex.wrapT=THREE.RepeatWrapping;
+  SC.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:riverTex,roughness:.18,metalness:.15,side:THREE.DoubleSide,transparent:true,opacity:.93})))}
+ forests(lo);props();
+ /* awan */
+ const ct=cloudTex();
+ const cloud=(x,y,z,sx,n,color,op,drift)=>{const g=new THREE.Group();g.position.set(x,y,z);for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,color,transparent:true,opacity:op,depthWrite:false}));const k=sx*(.55+hsh(i,x)*.6);s.scale.set(k,k*.66,1);s.position.set((hsh(i,z+1)-.5)*sx*1.7,(hsh(i,y+2)-.5)*sx*.35,(hsh(i,x+z)-.5)*sx*1.3);g.add(s)}SC.add(g);clouds.push({g,x,drift,ph:hsh(x,z)*7});return g};
+ cloud(-52,24,6,11,16,'#ffffff',.85,3);cloud(-38,27,-20,9,12,'#ffffff',.8,3);
+ cloud(-10,29,-8,10,14,'#f1f5f9',.85,4);cloud(16,31,6,12,16,'#dbe2ea',.88,3);
+ cloud(48,48,4,15,26,'#8b96a6',.93,1.2);cloud(60,46,-12,13,20,'#76808f',.93,1.2);cloud(40,47,18,11,14,'#9aa5b4',.9,1.2);
+ for(let i=0;i<(lo?7:14);i++)cloud(-130+hsh(i,11)*260,56+hsh(i,12)*26,-150+hsh(i,13)*300,9+hsh(i,14)*9,8,'#ffffff',.55,2);
+ /* uap (evaporasi) */
+ {const n=lo?260:650,pos=new Float32Array(n*3),seed=[];for(let i=0;i<n;i++)seed.push([-72+hsh(i,21)*42,-28+hsh(i,22)*56,hsh(i,23),.55+hsh(i,24)*.6]);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  vapor=new THREE.Points(g,new THREE.PointsMaterial({map:softTex('rgba(255,255,255,.95)','rgba(225,245,255,.4)'),size:1.15,transparent:true,opacity:.62,depthWrite:false}));vapor.userData={seed};vapor.frustumCulled=false;SC.add(vapor)}
+ /* hujan + percikan */
+ {const n=lo?700:1800,pos=new Float32Array(n*6),seed=[];for(let i=0;i<n;i++){const a=hsh(i,31)*6.283,r=Math.sqrt(hsh(i,32))*23,x=52+Math.cos(a)*r,z=Math.sin(a)*r;seed.push([x,z,hsh(i,33),gh(x,z)])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  rain=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#cfe6ff',transparent:true,opacity:.65}));rain.userData={seed};rain.frustumCulled=false;SC.add(rain);
+  const m=lo?120:300,sp=new Float32Array(m*3),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  splash=new THREE.Points(sg,new THREE.PointsMaterial({color:'#e8f6ff',size:.28,transparent:true,opacity:.8,depthWrite:false}));splash.frustumCulled=false;SC.add(splash)}
+ flash=new THREE.PointLight('#dfe8ff',0,90);flash.position.set(52,44,0);SC.add(flash);
+ /* angin (adveksi) */
+ {winds=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,depthWrite:false});
+  for(let i=0;i<22;i++){const pts=[];for(let k=0;k<=8;k++)pts.push(new THREE.Vector3(k*.7,Math.sin(k*.8+i)*.25,0));const o=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.055,4),m);o.userData={y:18+hsh(i,41)*12,z:-22+hsh(i,42)*36,p:hsh(i,43)};winds.add(o)}SC.add(winds)}
+ /* air meresap (infiltrasi) */
+ {const n=90,pos=new Float32Array(n*3),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  seep=new THREE.Points(g,new THREE.PointsMaterial({map:softTex('rgba(90,200,255,1)','rgba(60,160,240,.7)'),size:.55,transparent:true,depthWrite:false}));
+  seep.userData={seed:Array.from({length:n},(_,i)=>{const x=6+hsh(i,51)*18,z=21+hsh(i,52)*8;return[x,z,gh(x,z),hsh(i,53)]})};seep.frustumCulled=false;SC.add(seep)}
+ /* platform awan, checkpoint, titik amati */
+ AIR_STAGES.forEach((s,i)=>{const[x,z]=s.cp,y=s.plat?s.alt:gh(x,z);
+  if(s.plat){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#e4ebf3',roughness:1,emissive:'#7d93ad',emissiveIntensity:.2});
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(7,5.8,.9,32),m);base.position.y=-.45;base.receiveShadow=true;g.add(base);
+   const sg=new THREE.SphereGeometry(1,16,12);for(let k=0;k<22;k++){const a=k/22*6.283,o=new THREE.Mesh(sg,m),r=1.2+hsh(k,i)*.9;o.position.set(Math.cos(a)*6.7,-.95-hsh(i,k)*.4,Math.sin(a)*6.7);o.scale.set(r,r*.72,r);g.add(o)}
+   for(let k=0;k<9;k++){const o=new THREE.Mesh(sg,m);o.position.set((hsh(k,3)-.5)*8,-1.6,(hsh(k,4)-.5)*8);o.scale.set(2.6,1.5,2.6);g.add(o)}
+   g.position.set(x,y,z);SC.add(g);plats[i]=g}
+  const c=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.12,10,40),new THREE.MeshBasicMaterial({color:'#ffd54a'}));ring.rotation.x=Math.PI/2;ring.position.y=.18;
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,9,28,1,true),new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.y=4.5;
+  const lb=textSprite('📖 CHECKPOINT '+(i+1),'rgba(154,91,0,.92)',.75);lb.position.y=3.9;c.add(ring,beam,lb);c.position.set(x,y,z);SC.add(c);cpMarks[i]={g:c,ring,beam,lb};
+  spotsO[i]=s.spots.map(([sx,sz,txt],k)=>{const sy=s.plat?s.alt+.9:Math.max(0,gh(sx,sz))+s.alt+.7;
+   const o=new THREE.Group();const drop=new THREE.Mesh(new THREE.OctahedronGeometry(.5,0),new THREE.MeshStandardMaterial({color:'#4fc3ff',emissive:'#1d7fd0',emissiveIntensity:.75,roughness:.2}));drop.scale.y=1.45;
+   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex('rgba(150,220,255,.9)','rgba(80,170,255,.35)'),depthWrite:false,transparent:true}));gl.scale.set(2.6,2.6,1);
+   o.add(drop,gl);o.position.set(sx,sy,sz);o.visible=false;SC.add(o);return{o,y:sy,txt,id:i+'-'+k,drop}})});
+ /* label proses di dalam dunia */
+ LBL=[['EVAPORASI ↑',[-52,9,-4],0],['KONDENSASI ☁',[-44,25,0],1],['ANGIN → ADVEKSI',[6,30,-6],2],['PRESIPITASI ↓',[52,42,0],3],['INFILTRASI ↓',[14,6,25],4],['ALIRAN SUNGAI →',[-12,5,26],4]].map(([t,p,i])=>{const e=document.createElement('div');e.className='airlbl';e.textContent=t;e.hidden=true;q('#airlbls').append(e);return{e,v:new THREE.Vector3(...p),i}});
+ mkGuru();built=true}
+
+function forests(lo){
+ const rn=rng(91),trunk=new THREE.CylinderGeometry(.12,.2,1.4,6),mat4=(x,y,z,sc,sy)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(sc,sc*(sy||1),sc)),
+  blob=new THREE.IcosahedronGeometry(1,1),cn=new THREE.ConeGeometry(1,1.5,9),
+  leaf=mergeG([[blob,mat4(0,0,0,.85)],[blob,mat4(.6,-.2,.15,.58)],[blob,mat4(-.55,-.15,-.3,.62)],[blob,mat4(.05,.55,-.1,.6)],[blob,mat4(-.2,-.1,.6,.55)]]),
+  cone=mergeG([[cn,mat4(0,-.55,0,1.05)],[cn,mat4(0,.15,0,.82)],[cn,mat4(0,.8,0,.56)]]),list=[];
+ const want=lo?420:1100;
+ for(let k=0;k<want*5&&list.length<want;k++){const x=-18+rn()*140,z=-90+rn()*180,h=gh(x,z),[rd]=rivDist(x,z);
+  if(h<1.4||h>21||rd<4.5||AIR_STAGES.some(s=>!s.plat&&Math.hypot(x-s.cp[0],z-s.cp[1])<7))continue;
+  if(Math.hypot(x-13,z-42)<8)continue;list.push([x,h,z,.55+rn()*.75,rn()<.35,rn()])}
+ const tm=new THREE.InstancedMesh(trunk,new THREE.MeshStandardMaterial({color:'#6b4a2b',roughness:1}),list.length),
+  lm=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,flatShading:true}),list.length),
+  cm=new THREE.InstancedMesh(cone,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,flatShading:true}),list.length),o=new THREE.Object3D(),c=new THREE.Color();
+ let nl=0,nc=0;list.forEach(([x,h,z,s,pine,v],i)=>{o.rotation.set(0,v*6,0);o.position.set(x,h+.6*s,z);o.scale.setScalar(s);o.updateMatrix();tm.setMatrixAt(i,o.matrix);
+  c.setHSL(.25+v*.09,.5,.17+v*.11);
+  if(pine){o.position.y=h+2.1*s;o.updateMatrix();cm.setMatrixAt(nc,o.matrix);cm.setColorAt(nc++,c)}
+  else{o.position.y=h+1.85*s;o.scale.set(s*1.15,s*.95,s*1.15);o.updateMatrix();lm.setMatrixAt(nl,o.matrix);lm.setColorAt(nl++,c)}});
+ lm.count=nl;cm.count=nc;for(const m of[tm,lm,cm]){m.castShadow=!lo;m.frustumCulled=false;SC.add(m)}}
+
+function props(){
+ const M_=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o||{})),add=(g,m,x,y,z,rx,ry,rz,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;(par||SC).add(o);return o};
+ /* pohon kelapa di pantai */
+ const wood=M_('#8a6a45'),frond=M_('#3e8e3a',{side:THREE.DoubleSide});
+ for(const[x,z,l]of[[-21,-12,.5],[-19,-19,-.4],[-22,11,.3],[-20,-30,.4],[-23,42,-.3],[-18,14,-.5],[-22,58,.4],[-21,-48,-.4]]){const h=gh(x,z),g=new THREE.Group();g.position.set(x,h,z);
+  for(let i=0;i<6;i++)add(new THREE.CylinderGeometry(.17-i*.012,.2-i*.012,1.05,7),wood,l*i*i*.07,.5+i,0,0,0,-l*i*.13,g);
+  const top=new THREE.Group();top.position.set(l*1.9,6,0);g.add(top);
+  for(let i=0;i<8;i++){const a=i/8*6.283,f=new THREE.Group(),geo=new THREE.PlaneGeometry(3.4,.85,8,1),p=geo.attributes.position;
+   for(let v=0;v<p.count;v++){const u=(p.getX(v)+1.7)/3.4;p.setY(v,p.getY(v)*(1-u*.85));p.setZ(v,-u*u*1.3)}geo.rotateX(-Math.PI/2);geo.computeVertexNormals();
+   f.rotation.y=a;add(geo,frond,1.7,.1,0,0,0,0,f);top.add(f)}
+  add(new THREE.SphereGeometry(.24,8,8),M_('#6f4d22'),.2,-.3,.15,0,0,0,top);SC.add(g)}
+ /* sawah dan rumah kampung dekat sungai */
+ const paddy=M_('#8fbf3f'),dirt=M_('#8a6b42');
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=9+i*4.2,z=40+j*4.2+2,h=gh(x,z);add(new THREE.BoxGeometry(4,.3,4),dirt,x,h-.02,z);add(new THREE.BoxGeometry(3.4,.34,3.4),paddy,x,h,z)}
+ for(const[x,z,r]of[[-6,42,.3],[-12,47,-.4],[1,50,.9],[20,54,2.1]]){const h=gh(x,z),g=new THREE.Group();g.position.set(x,h,z);g.rotation.y=r;
+  add(new THREE.BoxGeometry(3.4,2.1,2.8),M_('#e9dcc0'),0,1.05,0,0,0,0,g);const roof=add(new THREE.ConeGeometry(2.9,1.7,4),M_('#a8432d'),0,2.95,0,0,Math.PI/4,0,g);roof.scale.z=.85;
+  add(new THREE.BoxGeometry(.7,1.3,.1),M_('#6b4423'),0,.65,1.42,0,0,0,g);SC.add(g)}
+ /* batu di pantai & puncak */
+ const rock=M_('#80766a',{flatShading:true});for(let i=0;i<60;i++){const x=i<30?-29+hsh(i,61)*5:40+hsh(i,62)*30,z=i<30?-60+hsh(i,63)*120:-18+hsh(i,64)*34;if(Math.hypot(x+23,z)<6||rivDist(x,z)[0]<3)continue;const s=.3+hsh(i,65)*.9;add(new THREE.DodecahedronGeometry(s,0),rock,x,gh(x,z)+s*.3,z,i,i*2,0)}
+ /* asap tipis kawah tidak dipakai: hujan menutupi puncak */}
+
+/* ---------- Pak Guru (guru.glb, sama seperti di dunia lain) ---------- */
+function mkGuru(){
+ const root_=new THREE.Group(),holder=new THREE.Group();root_.add(holder);const fb=buildAv(0);holder.add(fb);
+ const tag=textSprite('👨‍🏫 Pak Guru','rgba(20,90,50,.92)',.55);tag.position.y=2.25;root_.add(tag);SC.add(root_);
+ guru={root:root_,holder,fb,mixer:null,act:{},cur:null};
+ if(!THREE.GLTFLoader)return;
+ const go=i=>{if(i>=GRU_FILES.length){console.warn('guru.glb tidak ditemukan, memakai model sederhana');return}
+  new THREE.GLTFLoader().load(GRU_FILES[i],gl=>{try{const m=gl.scene;m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=QL!='lo';(Array.isArray(o.material)?o.material:[o.material]).forEach(t=>{t.metalness=0;t.roughness=.85;t.metalnessMap=t.roughnessMap=t.normalMap=null;t.needsUpdate=true})});
+    m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),hh=bb.max.y-bb.min.y,s=hh>.01?GRU_H/hh:1;m.scale.setScalar(s);m.position.y=-bb.min.y*s;
+    holder.remove(fb);holder.add(m);guru.fb=null;guru.mixer=new THREE.AnimationMixer(m);for(const c of gl.animations)guru.act[c.name.toLowerCase()]=guru.mixer.clipAction(c);
+    if(!guru.act.idle&&gl.animations[0])guru.act.idle=guru.mixer.clipAction(gl.animations[0]);if(guru.act.idle){guru.act.idle.play();guru.cur=guru.act.idle}}catch(e){console.warn('guru.glb gagal dipasang',e)}},undefined,()=>go(i+1))};
+ go(0)}
+function placeGuru(){const s=AIR_STAGES[S],[x,z]=s.cp,gx=x+2.6,gz=z+1.6;guru.root.position.set(gx,s.plat?s.alt:gh(gx,gz),gz)}
+
+/* ---------- suara & pesan ---------- */
+function speak(t){if(!sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?()'-]/gu,' '));u.lang='id-ID';u.rate=.98;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};
+function ding(ok){if(!sound)return;try{const A=ding.a||(ding.a=new(window.AudioContext||window.webkitAudioContext)());(ok?[523,659,784,1047]:[240,190]).forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.11;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function say(t,sec){const b=q('#airbub');b.innerHTML='<b>Pak Guru</b>';b.append(t);bubT=sec||7}
+function note(t,sec){const e=q('#airtoast');e.textContent=t;e.hidden=false;toastT=sec||4}
+
+/* ---------- alur tahap ---------- */
+function save(){try{localStorage.setItem(AIR_SAVE,JSON.stringify({n:pname(),s:S,fin,score}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(AIR_SAVE)||'null');if(d&&d.n===pname()&&d.s>=0&&d.s<5&&Array.isArray(d.score))return d}catch(e){}return null}
+const pname=()=>(document.getElementById('nm').value.trim()||'Siswa');
+function setStage(i,keepPos){S=i;wings=false;read=false;page=0;near=false;
+ const s=AIR_STAGES[i];if(!keepPos){P.x=s.cp[0]-3.6;P.z=s.cp[1]+(s.plat?1.5:0);P.y=s.plat?s.alt:gh(P.x,P.z);P.f=Math.PI/2}
+ CAM.a=Math.atan2(-(s.cp[0]-P.x),-(s.cp[1]-P.z))||-Math.PI/2;
+ placeGuru();say(s.guru,9);speak(s.guru);ui();save()}
+function ui(){
+ q('#airsteps').innerHTML=AIR_STAGES.map((s,i)=>`<i class="${i<S||fin?'ok':i==S?'on':''}" title="${s.key}">${s.icon}</i>`).join('');
+ cpMarks.forEach((c,i)=>{c.g.visible=i==S&&!fin});plats.forEach((p,i)=>{if(p)p.visible=i<=S||fin});
+ spotsO.forEach((a,i)=>a.forEach(p=>p.o.visible=i==S&&wings&&!fin));
+ q('#airquiz').hidden=!(wings&&!fin&&!fly);q('#airbadge').hidden=!fin;hint()}
+function hint(){const s=AIR_STAGES[S],h=q('#airhint');
+ if(fin){h.textContent='🏆 Kamu menamatkan siklus air! Terbanglah bebas menjelajah.';return}
+ if(fly){h.textContent='🕊️ Terbang menuju tahap '+(S+2)+'…';return}
+ if(!read){const d=Math.hypot(P.x-s.cp[0],P.z-s.cp[1]);h.textContent=`Tahap ${S+1}/5 ${s.key}: ${d<3?'tekan 📖 Baca Materi':'jalan ke CHECKPOINT ('+Math.round(d)+' m)'}`;return}
+ const n=spotsO[S].filter(p=>seen[p.id]).length;h.textContent=`Tahap ${S+1}/5 ${s.key}: terbang & amati tetes biru (${n}/3), lalu jawab soal`}
+function openMod(html){const m=q('#airmod');q('#aircard').innerHTML=html;m.hidden=false;q('#aircard').scrollTop=0;for(const k in K)K[k]=0;joy.id=null;joy.x=joy.y=0}
+function closeMod(){q('#airmod').hidden=true;hush()}
+const modOpen=()=>!q('#airmod').hidden;
+function reading(){const s=AIR_STAGES[S],[t,a,b]=s.pages[page],last_=page==s.pages.length-1;
+ openMod(`<h2>${s.icon} ${t}</h2><p>${a}</p>${b?`<p class="note">${b}</p>`:''}<small>Halaman ${page+1} dari ${s.pages.length}</small>
+ <div class="row"><button id="am1">${page?'← Sebelumnya':'Tutup'}</button><button id="am3">🔊 Dengarkan</button><button id="am2">${!last_?'Lanjut →':wings?'Selesai':'Sudah paham, ambil sayap 🪽'}</button></div>`);
+ speak(a+' '+b);
+ q('#am1').onclick=()=>{if(page){page--;reading()}else closeMod()};
+ q('#am3').onclick=()=>{sound=true;q('#airsnd').textContent='🔊';speak(a+' '+b)};
+ q('#am2').onclick=()=>{if(!last_){page++;reading();return}closeMod();page=0;if(!wings){read=true;wings=true;ding(true);
+   const h=s.alt==1?'1 meter':'ketinggian '+s.alt+' m';note('🪽 Kamu mendapat sayap! Terbang di '+h+' dan jelajahi area tahap '+(S+1)+'.',5);say('Sayapmu sudah aktif. Jelajahi areanya, lalu jawab soalnya ya!',6);ui()}}}
+function quiz(){const s=AIR_STAGES[S];let i=0,ok=0;
+ const list=s.quiz.map(([t,o,why])=>({t,why,o:o.map((x,k)=>({x,k})).sort(()=>Math.random()-.5)}));
+ const next=()=>{const d=list[i];openMod(`<h2>📝 Soal Tahap ${S+1} (${i+1}/${list.length})</h2><p><b>${d.t}</b></p>${d.o.map(o=>`<button class="opt" data-k="${o.k}">${o.x}</button>`).join('')}<p id="amf" class="note" hidden></p><div class="row"><button id="am1">Kembali</button><button id="am2" hidden>Lanjut →</button></div>`);
+  q('#am1').onclick=closeMod;
+  q('#aircard').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k=='0';if(right)ok++;ding(right);
+   q('#aircard').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k=='0')x.classList.add('ok')});if(!right)b.classList.add('no');
+   const f=q('#amf');f.hidden=false;f.textContent=(right?'✅ Benar! ':'❌ Belum tepat. ')+d.why;q('#am1').hidden=true;const n=q('#am2');n.hidden=false;n.onclick=()=>{i++;i<list.length?next():result(ok)};f.scrollIntoView({block:'nearest'})})};
+ next()}
+function result(ok){const pass=ok>=AIR_LULUS;
+ openMod(`<h2>${pass?'🎉 Lulus tahap '+(S+1)+'!':'💪 Coba lagi ya'}</h2><p>Jawaban benar: <b>${ok} dari 3</b>.</p><p>${pass?(S<4?'Kamu boleh terbang ke tahap berikutnya.':'Semua tahap selesai. Ambil lencanamu!'):'Minimal '+AIR_LULUS+' benar. Baca lagi materinya, lalu ulangi soal.'}</p>
+ <div class="row">${pass?`<span></span><button id="am2">${S<4?'Terbang ke Tahap '+(S+2)+' 🚀':'Ambil Lencana 🏅'}</button>`:'<button id="am1">📖 Baca lagi</button><button id="am2">📝 Ulangi soal</button>'}</div>`);
+ if(!pass){q('#am1').onclick=()=>{page=0;reading()};q('#am2').onclick=quiz;return}
+ score[S]=ok;ding(true);
+ q('#am2').onclick=()=>{closeMod();if(S<4)ascend();else{fin=true;save();ui();say('Luar biasa! Kamu sekarang Ahli Siklus Air!',8);speak('Luar biasa! Kamu sekarang ahli siklus air!');badge()}}}
+function ascend(){const a=AIR_STAGES[S+1],tx=a.cp[0]-3.6,tz=a.cp[1]+(a.plat?1.5:0),ty=a.plat?a.alt:gh(tx,tz);
+ fly={from:[P.x,P.y,P.z],to:[tx,ty,tz],t:0,d:6};q('#airbub').hidden=true;bubT=0;ui();
+ const msg=S==3?'Ayo turun bersama air hujan menuju sungai!':'Pegang erat, kita naik ke tahap berikutnya!';say(msg,5);speak(msg)}
+
+/* ---------- lencana ---------- */
+function badge(){const tot=score.reduce((a,b)=>a+b,0);
+ openMod('<h2>🏅 Lencana Khusus</h2><canvas id="ambc" width="900" height="900"></canvas><div class="row"><button id="am1">Jelajah bebas</button><button id="am3">↻ Ulang dari awal</button><button id="am2">⬇ Unduh Lencana</button></div>');
+ const c=q('#ambc'),g=c.getContext('2d'),C=450,F='system-ui,-apple-system,"Segoe UI",sans-serif';
+ g.fillStyle='#08233a';g.fillRect(0,0,900,900);
+ g.fillStyle='#c0392b';for(const d of[-1,1]){g.beginPath();g.moveTo(C+d*60,600);g.lineTo(C+d*250,865);g.lineTo(C+d*160,840);g.lineTo(C+d*105,890);g.lineTo(C+d*5,640);g.fill()}
+ const gold=g.createLinearGradient(100,50,800,750);gold.addColorStop(0,'#fff0a6');gold.addColorStop(.5,'#d99b1d');gold.addColorStop(1,'#ffe27a');
+ g.fillStyle=gold;g.beginPath();for(let i=0;i<64;i++){const a=i/64*6.283,r=i%2?355:380;g.lineTo(C+Math.cos(a)*r,410+Math.sin(a)*r)}g.fill();
+ const bl=g.createRadialGradient(C,330,20,C,410,330);bl.addColorStop(0,'#62c4f0');bl.addColorStop(1,'#0b4f7d');g.fillStyle=bl;g.beginPath();g.arc(C,410,315,0,7);g.fill();
+ g.strokeStyle='#ffe27a';g.lineWidth=6;g.beginPath();g.arc(C,410,292,0,7);g.stroke();
+ g.textAlign='center';g.fillStyle='#fff';g.font='130px '+F;g.fillText('💧',C,270);
+ g.font='900 62px '+F;g.fillStyle='#ffe27a';g.fillText('AHLI SIKLUS AIR',C,350);
+ g.fillStyle='#fff';g.font='800 56px '+F;g.fillText(pname(),C,435,520);
+ g.font='600 30px '+F;g.fillText('Menuntaskan 5 tahap • Skor '+tot+'/15',C,495);
+ g.font='40px '+F;g.fillText('☀️ ☁️ 🌬️ 🌧️ 🏞️',C,560);
+ g.font='500 26px '+F;g.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),C,615);
+ q('#am1').onclick=closeMod;
+ q('#am3').onclick=()=>{closeMod();restart()};
+ q('#am2').onclick=()=>{const a=document.createElement('a');a.download='Lencana Siklus Air '+pname().replace(/[^\p{L}\p{N} _-]/gu,'')+'.png';a.href=c.toDataURL('image/png');a.click()}}
+function restart(){fin=false;fly=null;score=[0,0,0,0,0];seen={};setStage(0)}
+
+/* ---------- masuk & keluar ---------- */
+function enter(){
+ if(typeof THREE=='undefined'){alert('Grafis 3D belum termuat. Periksa koneksi internet.');return}
+ try{if(!built)build()}catch(e){console.error(e);alert('Map materi gagal dimuat: '+e.message);return}
+ mode='';if(window.FOGM)window.FOGM.value=0;document.getElementById('dash').hidden=true;document.getElementById('home').hidden=true;root.hidden=false;
+ if(me)SC.remove(me);me=buildAvS(av,SK);SC.add(me);me.userData.airW=mkWings(me);
+ const d=load();score=d?d.score.slice(0,5):[0,0,0,0,0];fin=!!(d&&d.fin);seen={};fly=null;closeMod();q('#airtoast').hidden=true;toastT=0;CAM.p=.32;CAM.d=7;
+ resize();setStage(d?d.s:0);
+ if(fin){wings=true;read=true;ui()}else if(d&&d.s>0)note('Melanjutkan dari tahap '+(d.s+1)+'.',4);
+ on=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function exit(){on=false;cancelAnimationFrame(raf);closeMod();root.hidden=true;for(const k in K)K[k]=0;showDash()}
+function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);CM.aspect=w/h;CM.fov=w<h?72:58;CM.updateProjectionMatrix()}
+addEventListener('resize',()=>{if(on)resize()});
+q('#airx').onclick=exit;
+q('#airsnd').onclick=()=>{sound=!sound;q('#airsnd').textContent=sound?'🔊':'🔇';if(!sound)hush()};
+q('#airread').onclick=()=>{page=0;reading()};q('#airquiz').onclick=quiz;q('#airbadge').onclick=badge;
+
+/* ---------- kontrol ---------- */
+const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr'};
+addEventListener('keydown',e=>{if(!on||modOpen())return;if(KM[e.code]){e.preventDefault();K[KM[e.code]]=1}if((e.code=='KeyE'||e.code=='Enter')&&!q('#airread').hidden){e.preventDefault();page=0;reading()}});
+addEventListener('keyup',e=>{if(KM[e.code])K[KM[e.code]]=0});
+addEventListener('blur',()=>{for(const k in K)K[k]=0});
+const cv=q('#airc'),jk=q('#airjoy i'),jr=q('#airjoy');
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ if(e.pointerType!='mouse'&&e.clientX<innerWidth*.45&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;jr.style.left=(e.clientX-55)+'px';jr.style.bottom=(innerHeight-e.clientY-55)+'px'}
+ else if(drag.id===null){drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY}};
+cv.onpointermove=e=>{if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy),M_=46;if(d>M_){dx*=M_/d;dy*=M_/d}jk.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/M_;joy.y=-dy/M_}
+ else if(e.pointerId===drag.id){CAM.a-=(e.clientX-drag.x)*.006;CAM.p=clamp(CAM.p+(e.clientY-drag.y)*.004,-.15,1.15);drag.x=e.clientX;drag.y=e.clientY}};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;jk.style.transform='';jr.style.left=jr.style.bottom=''}if(e.pointerId===drag.id)drag.id=null};
+cv.addEventListener('wheel',e=>{e.preventDefault();CAM.d=clamp(CAM.d+e.deltaY*.01,4,22)},{passive:false});
+
+/* ---------- loop ---------- */
+const V=new THREE.Vector3();
+function project(v,el){V.copy(v).project(CM);if(V.z>1||Math.abs(V.x)>1.05||Math.abs(V.y)>1.05){el.hidden=true;return false}el.hidden=false;el.style.left=((V.x+1)/2*innerWidth)+'px';el.style.top=((1-V.y)/2*innerHeight)+'px';return true}
+function tick(now){if(!on)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;T+=dt;U.t.value=T;step(dt);world(dt);R.render(SC,CM);overlay(dt);raf=requestAnimationFrame(tick)}
+function step(dt){
+ const s=AIR_STAGES[S];let mv=0;
+ if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const k=sm(0,1,fly.t),[a,b]=[fly.from,fly.to];
+  const nx=lerp(a[0],b[0],k),nz=lerp(a[2],b[2],k);if(Math.hypot(nx-P.x,nz-P.z)>.001)P.f=Math.atan2(nx-P.x,nz-P.z);
+  P.x=nx;P.z=nz;P.y=lerp(a[1],b[1],k)+Math.sin(k*Math.PI)*9;P.y=Math.max(P.y,gh(P.x,P.z)+1.5);
+  let d=Math.atan2(-(b[0]-a[0]),-(b[2]-a[2]))-CAM.a;d=Math.atan2(Math.sin(d),Math.cos(d));CAM.a+=d*Math.min(1,dt*2);mv=1;
+  if(fly.t>=1){fly=null;setStage(S+1,true)}}
+ else if(!modOpen()){
+  CAM.a+=((K.tl?1:0)-(K.tr?1:0))*dt*2;
+  const ix=clamp((K.r?1:0)-(K.l?1:0)+joy.x,-1,1),iz=clamp((K.f?1:0)-(K.b?1:0)+joy.y,-1,1),m=Math.min(1,Math.hypot(ix,iz));
+  if(m>.12){const fx=-Math.sin(CAM.a),fz=-Math.cos(CAM.a),dx=fx*iz-fz*ix,dz=fz*iz+fx*ix,l=Math.hypot(dx,dz),sp=(wings?10:5)*m;
+   P.x+=dx/l*sp*dt;P.z+=dz/l*sp*dt;P.f=Math.atan2(dx,dz);mv=1}
+  /* batas area */
+  const lim=(cx,cz,r)=>{const d=Math.hypot(P.x-cx,P.z-cz);if(d>r){P.x=cx+(P.x-cx)/d*r;P.z=cz+(P.z-cz)/d*r;if(wings&&!fin&&mv&&toastT<=0)note('Batas area tahap '+(S+1)+'. Lulus soal untuk pergi lebih jauh.',2.5)}};
+  if(fin)lim(10,0,85);else if(wings)lim(...s.area);else lim(s.cp[0],s.cp[1],s.plat?6.3:9);
+  let ty;const ground=Math.max(0,gh(P.x,P.z));
+  if(fin)ty=Math.max(ground+1,P.y);else if(wings)ty=s.plat?Math.max(s.alt+1,ground+1):ground+s.alt+Math.sin(T*2.4)*.08;else ty=s.plat?s.alt:gh(P.x,P.z);
+  P.y=lerp(P.y,ty,Math.min(1,dt*(wings?3:12)))}
+ const flying=wings||!!fly;
+ me.position.set(P.x,P.y,P.z);me.rotation.y=P.f;animAv(me,T*9,flying?0:mv,T);
+ const u=me.userData,w=u.airW;w.visible=flying;
+ if(flying){const f=Math.sin(T*(fly?15:7))*.45;w.children[0].rotation.z=.5+f;w.children[1].rotation.z=-.5-f}
+ /* kamera */
+ const cd=CAM.d*(fly?1.7:1),ch=Math.cos(CAM.p)*cd,cx=P.x+Math.sin(CAM.a)*ch,cz=P.z+Math.cos(CAM.a)*ch;
+ CM.position.set(cx,Math.max(P.y+1.4+Math.sin(CAM.p)*cd,gh(cx,cz)+.8,.8),cz);CM.lookAt(P.x,P.y+1.3,P.z);
+ SUN.target.position.set(P.x,P.y,P.z);SUN.position.copy(SUN.userData.dir).multiplyScalar(70).add(SUN.target.position);
+ /* guru menghadap siswa */
+ const g=guru.root,want=Math.atan2(P.x-g.position.x,P.z-g.position.z);let dg=want-guru.holder.rotation.y;dg=Math.atan2(Math.sin(dg),Math.cos(dg));guru.holder.rotation.y+=dg*Math.min(1,dt*4);
+ g.visible=!fly;if(guru.mixer)guru.mixer.update(dt);else if(guru.fb)animAv(guru.fb,0,0,T);
+ /* checkpoint & titik amati */
+ if(!fin&&!fly){const d=Math.hypot(P.x-s.cp[0],P.z-s.cp[1]),n=d<3&&Math.abs(P.y-(s.plat?s.alt:gh(s.cp[0],s.cp[1])))<4;
+  if(n&&!near&&!read)say('Ini checkpoint-nya. Tekan tombol Baca Materi.',5);near=n;
+  if(wings)for(const p of spotsO[S])if(!seen[p.id]&&Math.hypot(P.x-p.o.position.x,P.z-p.o.position.z)<2.2){seen[p.id]=1;ding(true);note(p.txt,5);hint()}}
+ q('#airread').hidden=!(near&&!fly&&!fin);
+ q('#airalt').textContent=flying?'🪽 '+Math.max(0,fly?P.y:P.y-(s.plat&&!fin?0:Math.max(0,gh(P.x,P.z)))).toFixed(0)+' m':'🚶 jalan';
+ if(!fly&&!fin&&(T%0.3)<dt)hint()}
+function world(dt){
+ /* uap naik */
+ {const p=vapor.geometry.attributes.position,a=p.array;vapor.userData.seed.forEach(([x,z,o,sp],i)=>{const k=(o+T*sp*.055)%1;a[i*3]=x+k*k*9+Math.sin(T+i)*.5;a[i*3+1]=.4+k*23;a[i*3+2]=z+Math.cos(T*.8+i)*.5});p.needsUpdate=true}
+ /* hujan: deras saat tahap 4 ke atas */
+ {const heavy=S>=3||fin||fly&&S==2,p=rain.geometry.attributes.position,a=p.array,n=rain.userData.seed.length;rain.geometry.setDrawRange(0,(heavy?n:Math.floor(n*.25))*2);
+  rain.userData.seed.forEach(([x,z,o,g],i)=>{const top=45,k=(o+T*(.75+o*.2))%1,y=lerp(top,g,k),j=i*6;a[j]=x+k*3;a[j+1]=y;a[j+2]=z;a[j+3]=x+k*3-.07;a[j+4]=y+.95;a[j+5]=z});p.needsUpdate=true;
+  const s=splash.geometry.attributes.position,b=s.array;for(let i=0;i<b.length/3;i++){const d=rain.userData.seed[(i*5+Math.floor(T*11))%n];b[i*3]=d[0]+3+(hsh(i,Math.floor(T*11))-.5);b[i*3+1]=d[3]+.15+hsh(i,7)*.35;b[i*3+2]=d[1]+(hsh(Math.floor(T*11),i)-.5)}s.needsUpdate=true;splash.visible=heavy}
+ flashT-=dt;if(flashT<0){flashT=4+Math.random()*7}flash.intensity=(S>=3||fin)&&flashT<.18?(Math.sin(flashT*90)>0?4:1):0;
+ riverTex.offset.y=-T*.55;
+ for(const c of clouds){c.g.position.x=c.x+Math.sin(T*.07+c.ph)*c.drift}
+ winds.children.forEach(o=>{const k=(o.userData.p+T*.09)%1;o.position.set(-44+k*80,o.userData.y+k*5,o.userData.z)});winds.visible=S>=2||fin;
+ {const p=seep.geometry.attributes.position,a=p.array;seep.userData.seed.forEach(([x,z,g,o],i)=>{const k=(o+T*.35)%1;a[i*3]=x;a[i*3+1]=g+2.6*(1-k)+.1;a[i*3+2]=z});p.needsUpdate=true;seep.visible=S==4||fin}
+ const c=cpMarks[S];c.ring.scale.setScalar(1+Math.sin(T*3)*.09);c.beam.material.opacity=read?.08:.2+Math.sin(T*3)*.05;c.lb.position.y=3.9+Math.sin(T*2)*.15;c.lb.material.opacity=clamp((c.lb.getWorldPosition(V).distanceTo(CM.position)-7)/6,0,1);
+ for(const p of spotsO[S]){p.o.position.y=p.y+Math.sin(T*2+p.y)*.2;p.drop.rotation.y=T*1.5;p.o.scale.setScalar(seen[p.id]?.55:1)}}
+function overlay(dt){
+ const b=q('#airbub');bubT-=dt;if(bubT>0&&!modOpen()&&guru.root.visible){V.copy(guru.root.position);V.y+=2.6;V.project(CM);const vis=V.z<1&&Math.abs(V.x)<1.3&&Math.abs(V.y)<1.3;b.hidden=false;
+   const w=b.offsetWidth/2,h=b.offsetHeight;b.style.left=clamp(vis?(V.x+1)/2*innerWidth:innerWidth/2,w+6,innerWidth-w-6)+'px';b.style.top=clamp(vis?(1-V.y)/2*innerHeight:h+100,h+96,innerHeight-80)+'px'}else b.hidden=true;
+ if(toastT>0){toastT-=dt;if(toastT<=0)q('#airtoast').hidden=true}
+ for(const l of LBL){if((l.i<=S||fin)&&!modOpen()&&l.v.distanceTo(CM.position)<75&&(l.i==S||fin||l.v.distanceTo(CM.position)<45))project(l.v,l.e);else l.e.hidden=true}}
+
+/* dipakai untuk uji otomatis */
+window.AIR={enter,exit,get state(){return{S,wings,read,fin,flying:!!fly,x:P.x,y:P.y,z:P.z}},P,CAM};
+})();
+</script>
 </body></html>
