@@ -130,25 +130,37 @@ select{font:inherit;border-radius:10px;border:1px solid #5b4524;background:var(-
 #lkb.on{background:#e8112d}
 @media (pointer:coarse){#lkb{display:flex}}
 #game.inlobby #lkb{display:none!important}
+
+#home{position:relative;overflow:hidden;border-radius:26px;margin-top:14px;background:radial-gradient(circle at 15% 0,#ffd36b66,transparent 42%),radial-gradient(circle at 90% 100%,#4fd1ff55,transparent 45%),linear-gradient(160deg,#10294a,#1b5f7c 55%,#2f8f5b);box-shadow:0 12px 40px #0009,inset 0 0 0 2px #ffffff22}
+#home h1{font-size:clamp(30px,7vw,54px);margin:4px 0;background:linear-gradient(90deg,#fff1a8,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0007)}
+#home .hfx{position:absolute;inset:0;pointer-events:none;font-size:30px;opacity:.5}#home .hfx i{position:absolute;font-style:normal;animation:hfl 6s ease-in-out infinite}
+@keyframes hfl{50%{transform:translateY(-14px) rotate(8deg)}}
+#bs{font-size:20px!important;padding:14px!important;background:linear-gradient(180deg,#ffd45a,#ff9a1f)!important;color:#3a1d00!important;border-radius:14px!important;box-shadow:0 5px 0 #a35a00,0 8px 18px #0008!important}
+#dash{max-width:980px!important}
+.wtabs{display:flex;gap:8px;justify-content:center}.wtabs button{flex:1;max-width:260px;padding:12px;font-size:16px;font-weight:800;border-radius:12px 12px 0 0;opacity:.65}.wtabs button.on{opacity:1;background:var(--a);color:#2a1a05}
+.wrow{display:flex;gap:14px;overflow-x:auto;padding:14px 6px;justify-content:safe center;scroll-snap-type:x proximity}
+.wc{flex:0 0 172px;scroll-snap-align:center;background:#0d1a26;border:3px solid #ffffff33;border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;transition:.18s;color:#fff}
+.wc:hover{transform:translateY(-4px)}.wc.on{border-color:#ffd54a;box-shadow:0 0 0 3px #ffd54a55,0 10px 26px #000a;transform:translateY(-8px) scale(1.04)}
+.wc .wt{height:230px;position:relative;background:#123}.wc .wt svg,.wc .wt img{width:100%;height:100%;object-fit:cover;display:block}
+.wc .tg{position:absolute;left:8px;top:8px;background:#000a;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
+.wc b{display:block;padding:8px 10px 10px;font-size:16px;background:linear-gradient(180deg,#0000,#000a)}
+#winfo{min-height:48px;font-size:15px;line-height:1.5;background:#0007;border-radius:12px;padding:10px 14px}
+.wgo{padding:15px!important;font-size:22px!important;font-weight:900;background:linear-gradient(180deg,#ffd45a,#ff9a1f)!important;color:#3a1d00!important;border-radius:14px!important;box-shadow:0 5px 0 #a35a00}
+.wsel{display:flex;gap:8px;align-items:center;background:#0006;border-radius:10px;padding:8px;margin-bottom:8px;flex-wrap:wrap}.wsel select{flex:1;min-width:150px}
 </style></head>
 <body>
 <div id="home" class="c">
  <h1>⛏️ Megabond Adventure</h1>
- <p>Jelajahi situs galian, temukan harta karun, jawab soal, dan jadilah petualang terbaik di Megabond Adventure!</p>
+ <div class="hfx"><i style="left:6%;top:6%">💧</i><i style="right:8%;top:10%;animation-delay:1s">💎</i><i style="left:10%;bottom:8%;animation-delay:2s">🪂</i><i style="right:6%;bottom:6%;animation-delay:3s">❄️</i></div><p>Belajar sambil berpetualang! Terjun dari pesawat, jelajahi dunia, jawab soal, dan jadilah petualang terbaik di Megabond Adventure.</p>
  <input id="nm" placeholder="Nama kamu" maxlength="16">
  <small>Pilih karaktermu</small><canvas id="pv"></canvas><div id="av"></div>
  <small>Kualitas grafis (pilih Rendah jika game terasa lemot)</small><select id="ql"><option value="hi">Tinggi</option><option value="mid">Sedang</option><option value="lo">Rendah (HP lemot)</option></select>
- <button id="bs">Mulai sebagai Siswa</button>
+ <button id="bs">▶ Mulai Petualangan</button>
  <button id="bg">Mode Guru</button><input id="pw" type="password" placeholder="Password guru" hidden><small id="gm"></small>
  <small>Desktop: WASD/panah bergerak, E / klik menggali, Spasi melompat.<br>HP: joystick kiri berjalan, geser layar kanan memutar kamera, tombol sekop menggali, tombol Lompat melompat. Dekati pemain lain untuk chat.</small>
 </div>
 
-<div id="dash" class="c" hidden><h1>🗺️ Pilih Dunia</h1><p id="dwho"></p>
- <button class="mapc" data-m="harta" style="background:linear-gradient(135deg,#5aa845,#e8b04a)">🏴‍☠️ Harta Karun<br><small>Hutan, sungai, jembatan &amp; gua rahasia. Gali peti, kumpulkan sayap!</small></button>
- <button class="mapc" data-m="es" style="background:linear-gradient(135deg,#8fd0f0,#e9f6ff);color:#12304a">❄️ Dunia Es<br><small>Gunung es, pinguin &amp; beruang kutub. Gali sungai es, dapatkan ikan!</small></button>
- <button class="mapc" data-m="kuburan" style="background:linear-gradient(135deg,#1a2240,#4b3a6a);color:#f0e4b4">🪦 Dunia Kuburan<br><small>Kuburan kampung malam berkabut pekat: pagar pohon berkelok, gerbang TPU, kuntilanak, pocong &amp; burung hantu pembawa materi. Jawab soal = kabut hilang 10 detik.</small></button>
-  <button class="mapc" data-m="zombie" style="background:linear-gradient(135deg,#2d4a2a,#7a1f1f);color:#f0e4b4">🧟 Dunia Zombie<br><small>Kota terbengkalai: masuk gedung &amp; mobil, jawab soal, dapat senjata. Yang mati terakhir juara!</small></button>
- <button id="dback">← Kembali</button></div>
+<div id="dash" class="c" hidden><h1>🗺️ Pilih Dunia</h1><p id="dwho"></p><div class="wtabs"><button data-c="belajar" class="on">📚 Dunia Belajar</button><button data-c="main">🎮 Dunia Bermain</button></div><div id="wrow" class="wrow"></div><div id="winfo"></div><button id="wgo" class="wgo">▶ MAIN</button><button id="dback">← Kembali</button></div>
 <div id="game" hidden>
  <canvas id="cv"></canvas>
  <div id="hud"><button id="bk" style="padding:6px 12px">← Keluar</button><button id="fs" style="padding:6px 12px">⛶</button><button id="mu" style="padding:6px 12px">🔊</button><b id="sc">0 poin</b><span id="hint">Cari titik emas berkilau</span><small id="pnet" style="background:#172b18cc;padding:5px 7px;border-radius:6px;font-size:10px">Realtime: menyiapkan koneksi…</small></div>
@@ -186,6 +198,7 @@ select{font:inherit;border-radius:10px;border:1px solid #5b4524;background:var(-
 <div id="gpd"><button data-d="lf">◀</button><button data-d="fw">▲</button><button data-d="bk">▼</button><button data-d="rt">▶</button><button data-d="up">⇧</button><button data-d="dn">⇩</button></div></div></div></div>
  </section>
  <section id="qs" hidden>
+  <div class="wsel">🌍 Soal untuk dunia: <select class="qwsel"></select><small>Tiap dunia punya soal sendiri. Belum diatur = memakai soal Harta Karun (Siklus Air: soal bawaan).</small></div>
   <details id="aiq"><summary>✨ Buat soal dengan AI</summary><div class="ai"><input id="aiqt" placeholder="Topik soal (mis. Peninggalan sejarah Hindu-Buddha)"><div class="r"><input id="aiqj" placeholder="Jenjang (mis. MI kelas 5)"><select id="aiqk" style="max-width:130px"><option value="mix">Campuran</option><option value="mc">Pilihan ganda</option><option value="mr">Kompleks</option><option value="mj">Menjodohkan</option><option value="is">Isian singkat</option></select><input id="aiqn" type="number" min="1" max="20" value="5" style="max-width:90px"></div><input class="aikey" type="password" placeholder="API Key Claude (opsional, lebih stabil)" autocomplete="off"><button id="aiqb">✨ Buat Soal</button><small id="aiqm"></small></div></details>
   <small>Jumlah soal = jumlah peti harta di peta (maks. 30), disebar merata. Tiap soal boleh diberi gambar.</small><div id="qlist"></div><div class="row"><select id="qadd"><option value="mc">Pilihan ganda</option><option value="mr">Pilihan ganda kompleks</option><option value="mj">Menjodohkan</option><option value="is">Isian singkat</option></select><button id="qaddb">+ Tambah soal</button></div>
   <!-- editor soal dibuat lewat script -->
@@ -193,6 +206,7 @@ select{font:inherit;border-radius:10px;border:1px solid #5b4524;background:var(-
   <p id="msg"></p>
  </section>
  <section id="mt" hidden>
+  <div class="wsel">🌍 Materi untuk dunia: <select class="qwsel"></select></div>
   <details id="aim"><summary>✨ Buat materi dengan AI</summary><div class="ai"><input id="aimt" placeholder="Topik materi (mis. Alat-alat arkeolog)"><div class="r"><input id="aimj" placeholder="Jenjang (mis. MI kelas 5)"><input id="aimn" type="number" min="1" max="8" value="3" style="max-width:90px"></div><input class="aikey" type="password" placeholder="API Key Claude (opsional, lebih stabil)" autocomplete="off"><button id="aimb">✨ Buat Materi</button><small id="aimm"></small></div></details>
   <small>Satu materi per pohon kelapa (maks. 8). Baris pertama judul, baris berikutnya isi. Pisahkan antar materi dengan ---</small>
   <textarea id="med"></textarea>
@@ -421,8 +435,8 @@ const RC={};let cl=null,readM={},wr=0,cc=0,sT=0,wc=0,AT={},SQ={},Pz=0,vy=0,dg=nu
 
 /* Listener awal */
 if(usr.canEdit())$('#bg').hidden=false;
-db.doc('cfg/materi').onSnapshot(s=>{if(s.exists()&&Array.isArray(s.data().list)){MT=s.data().list;$('#med').value=toMT(MT);if(R3)signs()}},()=>{});
-db.doc('cfg/questions').onSnapshot(s=>{if(s.exists()&&Array.isArray(s.data().list)&&s.data().list.length){Q=s.data().list.map(normQ);if(!qDirty)loadQE()}},()=>{});
+(()=>{})(s=>{if(s.exists()&&Array.isArray(s.data().list)){MT=s.data().list;$('#med').value=toMT(MT);if(R3)signs()}},()=>{});
+(()=>{})(s=>{if(s.exists()&&Array.isArray(s.data().list)&&s.data().list.length){Q=s.data().list.map(normQ);if(!qDirty)loadQE()}},()=>{});
 room.onPeers(c=>{peers=c.peers.filter(p=>p.presence&&p.presence.t==='s'&&(p.presence.m||'harta')==MAPID);const on=new Set(peers.map(p=>p.peer));for(const k in RC)if(!on.has(k))RC[k].on=0;peers.forEach(p=>{const q=p.presence;RC[p.peer]={n:q.n,v:q.v,s:q.s,c:q.c||0,wg:q.wg||0,at:q.at||0,h:q.h||0,cg:q.cg||0,on:1}});lb()},()=>{});
 
 /* ---------- Avatar ---------- */
@@ -1320,11 +1334,11 @@ function lb(){stt();
 $('#sv').onclick=async()=>{
  const l=collectQ();
  if(!l.length)return;
- try{await db.doc('cfg/questions').set({list:l});Q=l;qDirty=false;QE=l.map(x=>JSON.parse(JSON.stringify(x)));renderQE();msg('✅ '+l.length+' soal disimpan · '+Math.min(l.length,SP.length)+' peti di peta'+(l.length>SP.length?' (maks. '+SP.length+' peti, sisa soal tidak dipakai)':'')+sizeNote(l))}
+ try{await db.doc(qk(CW)).set({list:l});Q=QW[CW]=l;qDirty=false;QE=l.map(x=>JSON.parse(JSON.stringify(x)));renderQE();msg('✅ '+l.length+' soal disimpan · '+Math.min(l.length,SP.length)+' peti di peta'+(l.length>SP.length?' (maks. '+SP.length+' peti, sisa soal tidak dipakai)':'')+sizeNote(l))}
  catch(e){msg('Gagal menyimpan: '+(e.message||e.code))}
 };
 $('#msv').onclick=async()=>{const l=parseMT($('#med').value);if(!l.length)return mm('Isi minimal satu materi: judul di baris pertama, isi di bawahnya.');
- try{await db.doc('cfg/materi').set({list:l});MT=l;if(R3)signs();mm('✅ '+l.length+' materi disimpan'+(l.length>KN?' (hanya '+KN+' pohon kelapa tersedia di peta)':''))}catch(e){mm('Gagal menyimpan: '+(e.message||e.code))}};
+ try{await db.doc(mk(CW)).set({list:l});MT=MTW[CW]=l;if(R3)signs();mm('✅ '+l.length+' materi disimpan'+(l.length>KN?' (hanya '+KN+' pohon kelapa tersedia di peta)':''))}catch(e){mm('Gagal menyimpan: '+(e.message||e.code))}};
 
 /* ===== MEGABOND: musik, AI, sertifikat, hapus data ===== */
 
@@ -1500,7 +1514,7 @@ document.getElementById('delq').onclick=async()=>{
  if(!confirm('Hapus SEMUA soal dan materi? Tindakan ini tidak bisa dibatalkan.'))return;
  const el=document.getElementById('delmsg');el.textContent='⏳ Menghapus…';
  try{
-  const {data,error}=await sb.from('game_config').delete().in('key',['questions','materi']).select();
+  const {data,error}=await sb.from('game_config').delete().in('key',['questions','materi',...WID.slice(1).flatMap(i=>['questions_'+i,'materi_'+i])]).select();
   if(error)throw error;
   Q=DEFQ.slice();MT=[];if(R3)signs();loadQE();$('#med').value='';
   el.textContent=data&&data.length?'✅ Soal & materi dihapus ('+data.length+' data). Soal kembali ke contoh bawaan; siswa yang sedang main perlu memuat ulang halaman.':noRow('game_config');
@@ -1886,7 +1900,7 @@ function lobbySync(t,dt){const B=LBY.B,act=new Set(),ids=[];for(const p of peers
  for(const id in LBY.rem)if(!act.has(id)){B.grp.remove(LBY.rem[id].G);delete LBY.rem[id]}}
 function lobbyTick(dt){const L=LBY,B=L.B,now=performance.now(),el=(now-L.t0)/1000,t=now/1000,T=LBT,G=L.me,LC=B.LC,PI=Math.PI;
  if(L.meK!==av+'|'+SK){lobMe()}const me2=L.me;
- const left=Math.max(0,T-el),tot=Math.ceil(left),tt=$('#lbyt'),hh=$('#lbyh'),w=$('#lbyw');if(w)w.textContent=MAPID=='es'?'Dunia Es':MAPID=='kuburan'?'Dunia Kuburan':'Dunia Harta';
+ const left=Math.max(0,T-el),tot=Math.ceil(left),tt=$('#lbyt'),hh=$('#lbyh'),w=$('#lbyw');if(w)w.textContent=MAPID=='air'?'Siklus Air':MAPID=='zombie'?'Dunia Zombie':MAPID=='es'?'Dunia Es':MAPID=='kuburan'?'Dunia Kuburan':'Dunia Harta';
  const open=el>=T,ok=Math.min(1,Math.max(0,(el-T)/.9));
  if(!L.jm){tt.textContent=!open?'Pintu terbuka dalam '+Math.floor(tot/60)+':'+String(tot%60).padStart(2,'0'):'🪂 Pintu terbuka!';hh.textContent=!open?'Jelajahi pesawat · 👕 berdiri di lingkaran biru di belakang untuk ganti karakter & skin':'Jalan ke pintu (lampu merah) untuk melompat — diam = lompat otomatis'}else{tt.textContent='🪂 LOMPAT!';hh.textContent=''}
  const sp=open?.9:.05;B.skyT.offset.x=(B.skyT.offset.x+dt*sp*.3)%1;B.skyD.offset.x=(B.skyD.offset.x+dt*sp*(open?2.5:.4))%1;B.door.position.x=4.5+(ok*ok*(3-2*ok))*1.9;
@@ -1912,7 +1926,7 @@ function lobbyTick(dt){const L=LBY,B=L.B,now=performance.now(),el=(now-L.t0)/100
  if(!L.cp){L.cp=[cx,cy,cz];L.lp=[lx,ly,lz]}const f=Math.min(1,dt*(L.jm?4:9));L.cp[0]+=(cx-L.cp[0])*f;L.cp[1]+=(cy-L.cp[1])*f;L.cp[2]+=(cz-L.cp[2])*f;L.lp[0]+=(lx-L.lp[0])*f;L.lp[1]+=(ly-L.lp[1])*f;L.lp[2]+=(lz-L.lp[2])*f;
  LC.position.set(L.cp[0]+(Math.random()-.5)*sh,L.cp[1]+(Math.random()-.5)*sh,L.cp[2]);LC.lookAt(L.lp[0],L.lp[1],L.lp[2]);LC.aspect=innerWidth/innerHeight;LC.updateProjectionMatrix();
  lobbySync(t,dt);R3.render(B.S,LC)}
-function lobbyLeave(err){if(!LBY||!LBY.on)return;LBY.on=0;LBY.lj=0;lobbyUIclear();$('#game').classList.remove('inlobby');if(me)SC.remove(me);me=buildAvS(av,SK);SC.add(me);me.visible=true;last=performance.now();
+function lobbyLeave(err){if(!LBY||!LBY.on)return;LBY.on=0;LBY.lj=0;lobbyUIclear();$('#game').classList.remove('inlobby');if(window.AIRLB){window.AIRLB=0;mode='';show('dash');try{AIR.enter(1)}catch(e){console.warn(e)}return}if(me)SC.remove(me);me=buildAvS(av,SK);SC.add(me);me.visible=true;last=performance.now();
  if(err){P.x=SPW[0];P.y=SPW[1];Pz=0;sendP();return}diveStart()}
 
 {const bind=(id,k)=>{const el=document.getElementById(id);if(!el)return;const on=e=>{e.preventDefault();DIVE[k]=1;el.classList.add('on')},off=()=>{DIVE[k]=0;el.classList.remove('on')};el.onpointerdown=on;el.onpointerup=el.onpointercancel=el.onpointerleave=off};bind('dvd','bd');bind('dvu','bu')}
@@ -2558,13 +2572,7 @@ root.innerHTML=`<canvas id="airc"></canvas><div id="airlbls"></div><div id="airb
 document.body.append(root);
 const q=s=>root.querySelector(s);
 
-/* kartu di halaman Pilih Dunia: dipisah jadi kategori Game dan Materi */
-{const d=document.getElementById('dash'),back=document.getElementById('dback'),first=d.querySelector('.mapc');
- const h=t=>{const e=document.createElement('h3');e.className='aircat';e.textContent=t;return e};
- d.insertBefore(h('🎮 Kategori Game'),first);
- const b=document.createElement('button');b.className='mapc';b.id='airgo';b.style.cssText='background:linear-gradient(135deg,#39a7e0,#bfeaff);color:#062b45';
- b.innerHTML='💧 Siklus Air 3D<br><small>Belajar bersama Pak Guru: laut, awan, gunung, hujan, sungai. Baca materi, dapat sayap, jawab soal, raih lencana!</small>';
- d.insertBefore(h('📚 Kategori Materi'),back);d.insertBefore(b,back);b.onclick=()=>enter()}
+
 
 /* ---------- keadaan ---------- */
 let R,SC,CM,SUN,me,guru,built=false,raf=0,on=false,last=0,T=0;
@@ -2792,15 +2800,15 @@ function reading(){const s=AIR_STAGES[S],[t,a,b]=s.pages[page],last_=page==s.pag
  q('#am2').onclick=()=>{if(!last_){page++;reading();return}closeMod();page=0;if(!wings){read=true;wings=true;ding(true);
    const h=s.alt==1?'1 meter':'ketinggian '+s.alt+' m';note('🪽 Kamu mendapat sayap! Terbang di '+h+' dan jelajahi area tahap '+(S+1)+'.',5);say('Sayapmu sudah aktif. Jelajahi areanya, lalu jawab soalnya ya!',6);ui()}}}
 function quiz(){const s=AIR_STAGES[S];let i=0,ok=0;
- const list=s.quiz.map(([t,o,why])=>({t,why,o:o.map((x,k)=>({x,k})).sort(()=>Math.random()-.5)}));
+ const list=(window.airQuiz?airQuiz(S,s.quiz):s.quiz).map(([t,o,why])=>({t,why,o:o.map((x,k)=>({x,k})).sort(()=>Math.random()-.5)}));
  const next=()=>{const d=list[i];openMod(`<h2>📝 Soal Tahap ${S+1} (${i+1}/${list.length})</h2><p><b>${d.t}</b></p>${d.o.map(o=>`<button class="opt" data-k="${o.k}">${o.x}</button>`).join('')}<p id="amf" class="note" hidden></p><div class="row"><button id="am1">Kembali</button><button id="am2" hidden>Lanjut →</button></div>`);
   q('#am1').onclick=closeMod;
   q('#aircard').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.dataset.k=='0';if(right)ok++;ding(right);
    q('#aircard').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k=='0')x.classList.add('ok')});if(!right)b.classList.add('no');
    const f=q('#amf');f.hidden=false;f.textContent=(right?'✅ Benar! ':'❌ Belum tepat. ')+d.why;q('#am1').hidden=true;const n=q('#am2');n.hidden=false;n.onclick=()=>{i++;i<list.length?next():result(ok)};f.scrollIntoView({block:'nearest'})})};
  next()}
-function result(ok){const pass=ok>=AIR_LULUS;
- openMod(`<h2>${pass?'🎉 Lulus tahap '+(S+1)+'!':'💪 Coba lagi ya'}</h2><p>Jawaban benar: <b>${ok} dari 3</b>.</p><p>${pass?(S<4?'Kamu boleh terbang ke tahap berikutnya.':'Semua tahap selesai. Ambil lencanamu!'):'Minimal '+AIR_LULUS+' benar. Baca lagi materinya, lalu ulangi soal.'}</p>
+function result(ok){const pass=ok>=Math.min(AIR_LULUS,(window.airQuiz?airQuiz(S,AIR_STAGES[S].quiz):AIR_STAGES[S].quiz).length);
+ openMod(`<h2>${pass?'🎉 Lulus tahap '+(S+1)+'!':'💪 Coba lagi ya'}</h2><p>Jawaban benar: <b>${ok} dari ${(window.airQuiz?airQuiz(S,AIR_STAGES[S].quiz):AIR_STAGES[S].quiz).length}</b>.</p><p>${pass?(S<4?'Kamu boleh terbang ke tahap berikutnya.':'Semua tahap selesai. Ambil lencanamu!'):'Minimal '+AIR_LULUS+' benar. Baca lagi materinya, lalu ulangi soal.'}</p>
  <div class="row">${pass?`<span></span><button id="am2">${S<4?'Terbang ke Tahap '+(S+2)+' 🚀':'Ambil Lencana 🏅'}</button>`:'<button id="am1">📖 Baca lagi</button><button id="am2">📝 Ulangi soal</button>'}</div>`);
  if(!pass){q('#am1').onclick=()=>{page=0;reading()};q('#am2').onclick=quiz;return}
  score[S]=ok;ding(true);
@@ -2831,7 +2839,8 @@ function badge(){const tot=score.reduce((a,b)=>a+b,0);
 function restart(){fin=false;fly=null;score=[0,0,0,0,0];seen={};setStage(0)}
 
 /* ---------- masuk & keluar ---------- */
-function enter(){
+function enter(skip){
+ if(!skip&&window.airLobby&&window.airLobby())return;
  if(typeof THREE=='undefined'){alert('Grafis 3D belum termuat. Periksa koneksi internet.');return}
  try{if(!built)build()}catch(e){console.error(e);alert('Map materi gagal dimuat: '+e.message);return}
  mode='';if(window.FOGM)window.FOGM.value=0;document.getElementById('dash').hidden=true;document.getElementById('home').hidden=true;root.hidden=false;
@@ -2839,8 +2848,11 @@ function enter(){
  const d=load();score=d?d.score.slice(0,5):[0,0,0,0,0];fin=!!(d&&d.fin);seen={};fly=null;closeMod();q('#airtoast').hidden=true;toastT=0;CAM.p=.32;CAM.d=7;
  resize();setStage(d?d.s:0);
  if(fin){wings=true;read=true;ui()}else if(d&&d.s>0)note('Melanjutkan dari tahap '+(d.s+1)+'.',4);
+ if(skip&&!fin)startDive();
  on=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-function exit(){on=false;cancelAnimationFrame(raf);closeMod();root.hidden=true;for(const k in K)K[k]=0;showDash()}
+let dive=null;
+function startDive(){const s=AIR_STAGES[S],ch=mkChute();me.add(ch);dive={ch};P.x=s.cp[0]+18;P.z=s.cp[1]+14;P.y=(s.plat?s.alt:0)+90;P.f=Math.atan2(-18,-14);CAM.p=.45;CAM.d=11;note('🪂 Terjun! Arahkan dengan WASD / joystick. Mendaratlah di checkpoint.',6)}
+function exit(){on=false;dive=null;cancelAnimationFrame(raf);closeMod();root.hidden=true;for(const k in K)K[k]=0;showDash()}
 function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);CM.aspect=w/h;CM.fov=w<h?72:58;CM.updateProjectionMatrix()}
 addEventListener('resize',()=>{if(on)resize()});
 q('#airx').onclick=exit;
@@ -2867,7 +2879,11 @@ function project(v,el){V.copy(v).project(CM);if(V.z>1||Math.abs(V.x)>1.05||Math.
 function tick(now){if(!on)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;T+=dt;U.t.value=T;step(dt);world(dt);R.render(SC,CM);overlay(dt);raf=requestAnimationFrame(tick)}
 function step(dt){
  const s=AIR_STAGES[S];let mv=0;
- if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const k=sm(0,1,fly.t),[a,b]=[fly.from,fly.to];
+ if(dive){const s0=AIR_STAGES[S],tg=s0.plat?s0.alt:Math.max(0,gh(P.x,P.z));CAM.a+=((K.tl?1:0)-(K.tr?1:0))*dt*2;
+  const ix=clamp((K.r?1:0)-(K.l?1:0)+joy.x,-1,1),iz=clamp((K.f?1:0)-(K.b?1:0)+joy.y,-1,1),fx=-Math.sin(CAM.a),fz=-Math.cos(CAM.a),dx=fx*iz-fz*ix,dz=fz*iz+fx*ix;
+  P.x+=(dx*6+(s0.cp[0]-P.x)*.3)*dt;P.z+=(dz*6+(s0.cp[1]-P.z)*.3)*dt;if(Math.hypot(dx,dz)>.1)P.f=Math.atan2(dx,dz);
+  P.y-=(P.y-tg>35?20:7)*dt;if(P.y<=tg){P.y=tg;me.remove(dive.ch);dive=null;note('Mendarat! Sentuh lingkaran checkpoint lalu tekan Baca Materi.',5)}}
+ else if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const k=sm(0,1,fly.t),[a,b]=[fly.from,fly.to];
   const nx=lerp(a[0],b[0],k),nz=lerp(a[2],b[2],k);if(Math.hypot(nx-P.x,nz-P.z)>.001)P.f=Math.atan2(nx-P.x,nz-P.z);
   P.x=nx;P.z=nz;P.y=lerp(a[1],b[1],k)+Math.sin(k*Math.PI)*9;P.y=Math.max(P.y,gh(P.x,P.z)+1.5);
   let d=Math.atan2(-(b[0]-a[0]),-(b[2]-a[2]))-CAM.a;d=Math.atan2(Math.sin(d),Math.cos(d));CAM.a+=d*Math.min(1,dt*2);mv=1;
@@ -2899,7 +2915,7 @@ function step(dt){
   if(n&&!near&&!read)say('Ini checkpoint-nya. Tekan tombol Baca Materi.',5);near=n;
   if(wings)for(const p of spotsO[S])if(!seen[p.id]&&Math.hypot(P.x-p.o.position.x,P.z-p.o.position.z)<2.2){seen[p.id]=1;ding(true);note(p.txt,5);hint()}}
  q('#airread').hidden=!(near&&!fly&&!fin);
- q('#airalt').textContent=flying?'🪽 '+Math.max(0,fly?P.y:P.y-(s.plat&&!fin?0:Math.max(0,gh(P.x,P.z)))).toFixed(0)+' m':'🚶 jalan';
+ q('#airalt').textContent=dive?'🪂 '+Math.max(0,P.y).toFixed(0)+' m':flying?'🪽 '+Math.max(0,fly?P.y:P.y-(s.plat&&!fin?0:Math.max(0,gh(P.x,P.z)))).toFixed(0)+' m':'🚶 jalan';
  if(!fly&&!fin&&(T%0.3)<dt)hint()}
 function world(dt){
  /* uap naik */
@@ -2923,6 +2939,48 @@ function overlay(dt){
 
 /* dipakai untuk uji otomatis */
 window.AIR={enter,exit,get state(){return{S,wings,read,fin,flying:!!fly,x:P.x,y:P.y,z:P.z}},P,CAM};
+})();
+</script>
+<script>
+/* ===== Pilih Dunia (kategori + thumbnail) & soal per dunia ===== */
+(()=>{
+const WORLDS=[{"id": "air", "c": "belajar", "n": "Siklus Air", "d": "💧 Ikuti perjalanan air dari laut, awan, gunung, hujan sampai sungai. Baca materi, jawab soal, raih lencana. Dimulai dengan lobi pesawat & terjun payung!"}, {"id": "harta", "c": "main", "n": "Harta Karun", "d": "🏴‍☠️ Hutan, sungai, jembatan & gua rahasia. Gali peti, jawab soal, kumpulkan sayap!"}, {"id": "es", "c": "main", "n": "Dunia Es", "d": "❄️ Gunung es, pinguin & beruang kutub. Gali sungai es dan dapatkan ikan!"}, {"id": "kuburan", "c": "main", "n": "Dunia Kuburan", "d": "🪦 Kuburan kampung berkabut: kuntilanak, pocong & burung hantu pembawa materi."}, {"id": "zombie", "c": "main", "n": "Dunia Zombie", "d": "🧟 Kota terbengkalai: masuk gedung, jawab soal, dapat senjata. Yang bertahan terakhir juara!"}],ART={"air": "<defs><linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop stop-color='#2b8fd6'/><stop offset='1' stop-color='#bfeaff'/></linearGradient></defs><rect width='200' height='260' fill='url(#a)'/><circle cx='150' cy='45' r='22' fill='#ffe27a'/><ellipse cx='60' cy='70' rx='38' ry='14' fill='#fff'/><ellipse cx='85' cy='62' rx='26' ry='13' fill='#fff'/><path d='M80 190 L135 100 L190 190Z' fill='#6b7f8f'/><path d='M135 100l-14 20 14-6 12 8z' fill='#fff'/><rect y='190' width='200' height='70' fill='#2d8fd5'/><path d='M0 200q25-10 50 0t50 0 50 0 50 0' stroke='#fff8' fill='none' stroke-width='3'/><g stroke='#7cc4f5' stroke-width='3'><path d='M120 120v18M140 125v18M160 118v18'/></g>", "harta": "<rect width='200' height='260' fill='#8fd8f0'/><circle cx='40' cy='40' r='20' fill='#ffe27a'/><path d='M0 170q60-60 120-10t80-20v120H0z' fill='#5aa845'/><rect x='60' y='175' width='80' height='46' rx='6' fill='#8a5a2b' stroke='#4a2c10' stroke-width='3'/><rect x='60' y='175' width='80' height='16' rx='6' fill='#a9713a'/><rect x='94' y='185' width='12' height='16' fill='#ffd54a'/><rect x='20' y='110' width='8' height='60' fill='#6b4423'/><circle cx='24' cy='108' r='26' fill='#2f7d32'/><path d='M0 235h200v25H0z' fill='#3d7a30'/>", "es": "<rect width='200' height='260' fill='#bfe6ff'/><path d='M0 200L60 90l45 80 35-55 60 85z' fill='#fff' stroke='#8fd0f0' stroke-width='3'/><path d='M0 200h200v60H0z' fill='#e9f6ff'/><ellipse cx='70' cy='225' rx='14' ry='20' fill='#223'/><ellipse cx='70' cy='229' rx='8' ry='14' fill='#fff'/><path d='M62 215l-8 4 8 2z' fill='#ff9a1f'/><g fill='#fff'><circle cx='30' cy='30' r='3'/><circle cx='120' cy='20' r='3'/><circle cx='170' cy='60' r='3'/></g>", "kuburan": "<defs><linearGradient id='k' x1='0' y1='0' x2='0' y2='1'><stop stop-color='#10163a'/><stop offset='1' stop-color='#4b3a6a'/></linearGradient></defs><rect width='200' height='260' fill='url(#k)'/><circle cx='150' cy='50' r='24' fill='#f0e4b4'/><path d='M0 200q100-40 200 0v60H0z' fill='#1a1a26'/><g fill='#777b8c'><rect x='30' y='170' width='28' height='44' rx='14'/><rect x='80' y='182' width='28' height='40' rx='14'/><rect x='130' y='168' width='28' height='46' rx='14'/></g><path d='M170 200V120m0 30l-18-20m18 10l16-18' stroke='#0b0b12' stroke-width='6'/><path d='M100 80q-14 0-14 20v26l8-6 6 6 6-6 8 6v-26q0-20-14-20z' fill='#ffffffcc'/>", "zombie": "<defs><linearGradient id='z' x1='0' y1='0' x2='0' y2='1'><stop stop-color='#3a1010'/><stop offset='1' stop-color='#7a5a2a'/></linearGradient></defs><rect width='200' height='260' fill='url(#z)'/><g fill='#1b1b22'><rect x='10' y='100' width='50' height='160'/><rect x='70' y='60' width='60' height='200'/><rect x='140' y='120' width='50' height='140'/></g><g fill='#ffd54a88'><rect x='20' y='115' width='10' height='12'/><rect x='80' y='80' width='10' height='12'/><rect x='105' y='110' width='10' height='12'/><rect x='155' y='140' width='10' height='12'/></g><circle cx='100' cy='200' r='24' fill='#7fae5a'/><circle cx='91' cy='196' r='5' fill='#fff'/><circle cx='109' cy='196' r='5' fill='#fff'/><circle cx='91' cy='196' r='2' fill='#a00'/><circle cx='109' cy='196' r='2' fill='#a00'/><path d='M88 212h24' stroke='#400' stroke-width='3'/>"};
+window.WID=WORLDS.map(w=>w.id);window.QW={};window.MTW={};window.CW='harta';
+window.qk=id=>id=='harta'?'cfg/questions':'cfg/questions_'+id;window.mk=id=>id=='harta'?'cfg/materi':'cfg/materi_'+id;
+const getQ=id=>QW[id]&&QW[id].length?QW[id]:id=='air'?[]:(QW.harta&&QW.harta.length?QW.harta:DEFQ);
+const getMT=id=>MTW[id]||(id=='air'?[]:MTW.harta)||MT;
+window.useWorld=id=>{CW=id;Q=getQ(id);MT=getMT(id);qDirty=false;try{if(R3&&typeof signs=='function'&&mode=='s')signs()}catch(e){}};
+window.airQuiz=(i,def)=>{const c=(QW.air||[]).filter(x=>(x.t||'mc')=='mc'&&Array.isArray(x.o)).filter((x,k)=>k%5==i);return c.length?c.map(x=>{const o=x.o.slice(),r=o.splice(x.a||0,1)[0];return[x.q,[r,...o],'Jawaban benar: '+r]}):def};
+window.airLobby=()=>{try{PICK=window.__airpick='air';nm=$('#nm').value.trim()||'Siswa';mode='s';show('game');if(!initW('harta'))throw 0;MAPID='air';window.AIRLB=1;sh(24,100);rs();fsOn();lobbyEnter();if(!run){run=true;last=performance.now();requestAnimationFrame(loop)}sendP();return true}catch(e){console.warn('lobi air',e);window.AIRLB=0;mode='';return false}};
+for(const id of WID){db.doc(qk(id)).onSnapshot(s=>{if(s.exists()&&Array.isArray(s.data().list)&&s.data().list.length){QW[id]=s.data().list.map(normQ);if(CW==id){Q=QW[id];if(!qDirty)loadQE()}}},()=>{});
+ db.doc(mk(id)).onSnapshot(s=>{if(s.exists()&&Array.isArray(s.data().list)){MTW[id]=s.data().list;if(CW==id){MT=MTW[id];$('#med').value=toMT(MT);try{if(R3)signs()}catch(e){}}}},()=>{})}
+const sels=[...document.querySelectorAll('.qwsel')];for(const e of sels){WORLDS.forEach(w=>e.add(new Option(w.n,w.id)));e.value=CW;e.onchange=()=>{useWorld(e.value);sels.forEach(x=>x.value=e.value);loadQE();$('#med').value=toMT(MT)}}
+let sel='air',cat='belajar';const row=document.getElementById('wrow'),info=document.getElementById('winfo');
+function card(w){const d=document.createElement('div');d.className='wc';d.dataset.id=w.id;d.innerHTML='<div class="wt"><span class="tg">'+(w.c=='belajar'?'📚 BELAJAR':'🎮 BERMAIN')+'</span></div><b>'+w.n+'</b>';
+ const t=d.firstChild,svg=()=>{t.querySelector('img')?.remove();t.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice">'+ART[w.id]+'</svg>')},im=new Image();im.onload=()=>t.prepend(im);im.onerror=svg;im.src=window.thumbSrc?thumbSrc(w.id):'thumb/'+w.id+'.jpg';svg();
+ d.onclick=()=>{pick(w.id)};d.ondblclick=go;return d}
+function pick(id){sel=id;row.querySelectorAll('.wc').forEach(e=>e.classList.toggle('on',e.dataset.id==id));const w=WORLDS.find(x=>x.id==id);info.innerHTML='<b>'+w.n+'</b> — '+w.d}
+function draw(){row.innerHTML='';WORLDS.filter(w=>w.c==cat).forEach(w=>row.append(card(w)));if(!WORLDS.find(w=>w.id==sel&&w.c==cat))sel=WORLDS.find(w=>w.c==cat).id;pick(sel)}
+document.querySelectorAll('.wtabs button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll('.wtabs button').forEach(x=>x.classList.toggle('on',x==b));draw()});
+function go(){useWorld(sel);if(sel=='air'){if(DM=='s'){PICK='air';AIR.enter()}else{PICK='harta';startT('harta');useWorld('air');document.querySelectorAll('.qwsel').forEach(x=>x.value='air');loadQE();$('#med').value=toMT(MT)}return}
+ PICK=sel;DM=='s'?startS():startT(sel)}
+document.getElementById('wgo').onclick=go;window.wDraw=draw;draw();
+})();
+</script>
+<script>
+/* ===== Thumbnail dari gameplay asli ===== */
+(()=>{window.THUMBS={};const ls=id=>{try{return localStorage.getItem('mb_thumb_'+id)}catch(e){}},sv=(id,d)=>{try{localStorage.setItem('mb_thumb_'+id,d)}catch(e){}};
+window.thumbSrc=id=>THUMBS[id]||ls(id)||'thumb/'+id+'.jpg';
+for(const id of WID)db.doc('cfg/thumb_'+id).onSnapshot(s=>{if(s.exists()&&typeof s.data().list=='string'){THUMBS[id]=s.data().list;window.wDraw&&wDraw()}},()=>{});
+const airOn=()=>{const a=document.getElementById('air');return a&&!a.hidden},wid=()=>airOn()?'air':MAPID;
+const inW=()=>airOn()||(!document.getElementById('teach').hidden)||(mode=='s'&&!(LBY&&LBY.on)&&!DIVE.on&&!document.getElementById('game').hidden);
+const msg=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:999;background:#123f27ee;color:#fff;padding:8px 16px;border-radius:12px;font:14px system-ui';document.body.append(d);setTimeout(()=>d.remove(),3500)};
+let req=null;const R0=THREE.WebGLRenderer.prototype.render;
+THREE.WebGLRenderer.prototype.render=function(a,b){R0.call(this,a,b);const cv=this.domElement;if(req&&cv&&['cv','airc','tc'].includes(cv.id)&&inW()){const w=cv.width,h=cv.height,tw=Math.min(w,h*.75),th=tw/.75,c=document.createElement('canvas');c.width=344;c.height=459;c.getContext('2d').drawImage(cv,(w-tw)/2,(h-th)/2,tw,th,0,0,344,459);const r=req;req=null;r(c.toDataURL('image/jpeg',.72))}};
+let tk=0,cur='';setInterval(()=>{const id=wid();if(!inW()||id!=cur){cur=id;tk=0;return}if(++tk==8&&!ls(id)&&!THUMBS[id])req=d=>sv(id,d)},2000);
+const b=document.createElement('button');b.textContent='📸 Jadikan Thumbnail';b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:998;padding:8px 12px;border-radius:10px;font-size:13px;display:none';document.body.append(b);
+b.onclick=()=>{const id=wid();req=async d=>{sv(id,d);THUMBS[id]=d;try{await db.doc('cfg/thumb_'+id).set({list:d});msg('✅ Thumbnail '+id+' disimpan untuk semua siswa')}catch(e){msg('Tersimpan di perangkat ini saja: '+(e.message||e))}}};
+setInterval(()=>{b.style.display=(usr.canEdit()&&inW())?'block':'none'},1000);
 })();
 </script>
 </body></html>
